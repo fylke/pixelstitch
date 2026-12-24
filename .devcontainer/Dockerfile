@@ -1,0 +1,39 @@
+FROM mcr.microsoft.com/devcontainers/base:1-bookworm
+
+ARG ANDROID_COMMAND_LINE_TOOLS_VERSION=13114758
+ARG GRADLE_VERSION=8.13
+ARG JADX_VERSION=1.5.2
+
+ENV ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:/opt/gradle/bin:/opt/jadx/bin:${PATH}"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        aapt \
+        apktool \
+        ca-certificates \
+        curl \
+        openjdk-17-jdk-headless \
+        unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" /opt/gradle /opt/jadx \
+    && curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_COMMAND_LINE_TOOLS_VERSION}_latest.zip" -o /tmp/android-tools.zip \
+    && unzip -q /tmp/android-tools.zip -d "${ANDROID_HOME}/cmdline-tools" \
+    && mv "${ANDROID_HOME}/cmdline-tools/cmdline-tools" "${ANDROID_HOME}/cmdline-tools/latest" \
+    && rm /tmp/android-tools.zip \
+    && yes | sdkmanager --licenses > /dev/null \
+    && sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" \
+    && chown -R vscode:vscode "${ANDROID_HOME}"
+
+RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip \
+    && unzip -q /tmp/gradle.zip -d /opt/gradle \
+    && mv "/opt/gradle/gradle-${GRADLE_VERSION}"/* /opt/gradle/ \
+    && rmdir "/opt/gradle/gradle-${GRADLE_VERSION}" \
+    && rm /tmp/gradle.zip \
+    && curl -fsSL "https://github.com/skylot/jadx/releases/download/v${JADX_VERSION}/jadx-${JADX_VERSION}.zip" -o /tmp/jadx.zip \
+    && unzip -q /tmp/jadx.zip -d /opt/jadx \
+    && chmod +x /opt/jadx/bin/jadx /opt/jadx/bin/jadx-gui \
+    && rm /tmp/jadx.zip
