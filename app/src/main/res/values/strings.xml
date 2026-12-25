@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Pixelstitch</string>
+    <string name="projects_title">Your projects</string>
+    <string name="projects_empty">No projects yet. Create one to get started.</string>
+    <string name="new_project">New project</string>
+    <string name="project_name">Project name</string>
+    <string name="create">Create</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="retry">Retry</string>
+    <string name="workspace_placeholder">Your pattern workspace will appear here.</string>
+    <string name="project_name_required">Enter a project name.</string>
+    <string name="projects_load_error">Could not load projects. Please try again.</string>
+    <string name="project_create_error">Could not save the project. Please try again.</string>
+</resources>

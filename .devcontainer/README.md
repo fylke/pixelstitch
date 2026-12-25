@@ -19,9 +19,8 @@ apktool d -o /tmp/ecanvas-decoded ecanvas-lite.apk
 jadx -d /tmp/ecanvas-jadx ecanvas-lite.apk
 ```
 
-Once an Android project exists, use its Gradle wrapper (`./gradlew`) so builds
-use the version specified by that project. The installed Gradle is available
-for initial setup. The container does not include an emulator or automatically
+Use the project Gradle wrapper (`./gradlew`) so builds use the version specified
+by the project. The container does not include an emulator or automatically
 expose USB devices. Run an emulator on the host or configure device access
 separately; `adb devices` inside the container will not automatically see host
 devices. Avoid exposing an unauthenticated ADB server to untrusted networks.
