@@ -15,10 +15,9 @@
 - Provide a placeholder workspace and report storage errors to the user.
 - Verify the build and project persistence on an emulator.
 
-Projects currently contain only their names and creation metadata. Backups are
-disabled, so uninstalling the app deletes them.
+Backups are disabled, so uninstalling the app deletes projects.
 
-## 2. Pattern workspace
+## 2. Pattern workspace — complete
 
 - Extend project storage with the pattern grid, palette, and stitch progress.
 - Render a grid with zoom and pan suitable for working on a pattern.
@@ -26,6 +25,10 @@ disabled, so uninstalling the app deletes them.
 - Provide a palette for navigating the pattern and undo/redo for progress edits.
 - Persist changes and restore them when a project is reopened.
 - Test coordinate selection, undo/redo, persistence, and large-pattern rendering.
+
+New and existing projects start with a sample pattern until pattern creation is
+available. Progress is saved automatically; undo and redo last for the current
+workspace session.
 
 ## 3. Editing
 

@@ -8,7 +8,22 @@
     <string name="cancel">Cancel</string>
     <string name="back">Back</string>
     <string name="retry">Retry</string>
-    <string name="workspace_placeholder">Your pattern workspace will appear here.</string>
+    <string name="pattern_load_error">Could not load the pattern. Please try again.</string>
+    <string name="progress_save_error">Could not save stitch progress. Please try again.</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="all_colors">All colors</string>
+    <string name="palette">Highlight color</string>
+    <string name="pattern_help">Tap a stitch to mark it complete. Pinch to zoom and drag to pan.</string>
+    <string name="pattern_canvas">Pattern grid. Use the controls below to select a stitch.</string>
+    <string name="stitch_column">Column</string>
+    <string name="stitch_row">Row</string>
+    <string name="mark_stitch">Toggle stitch</string>
+    <string name="invalid_coordinates">Enter a valid row and column within the grid.</string>
+    <plurals name="stitch_progress">
+        <item quantity="one">%1$d of %2$d stitch completed</item>
+        <item quantity="other">%1$d of %2$d stitches completed</item>
+    </plurals>
     <string name="project_name_required">Enter a project name.</string>
     <string name="projects_load_error">Could not load projects. Please try again.</string>
     <string name="project_create_error">Could not save the project. Please try again.</string>

@@ -56,16 +56,7 @@ private fun PixelstitchScreen(model: ProjectViewModel = viewModel()) {
 
     Scaffold { padding ->
         if (selected != null) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                TextButton(onClick = model::closeProject) {
-                    Text(stringResource(R.string.back))
-                }
-                Text(selected.name, style = MaterialTheme.typography.headlineMedium)
-                Text(stringResource(R.string.workspace_placeholder))
-            }
+            PatternWorkspace(state, model, Modifier.padding(padding))
         } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),

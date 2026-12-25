@@ -1,0 +1,54 @@
+package dev.pixelstitch
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import org.junit.Rule
+import org.junit.Test
+
+class ProjectWorkspaceTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun progressUndoRedoAndReopen() {
+        val name = "Test ${System.nanoTime()}"
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("New project") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("New project").performClick()
+        compose.onNodeWithText("Project name").performTextInput(name)
+        compose.onNodeWithText("Create").performClick()
+        waitForText("0 of 576 stitches completed")
+        compose.onNodeWithContentDescription("Pattern grid. Use the controls below to select a stitch.")
+            .performTouchInput { click(Offset(width / 2f, height / 2f)) }
+        waitForText("1 of 576 stitches completed")
+        waitForEnabled("Undo")
+        compose.onNodeWithText("Undo").performClick()
+        waitForText("0 of 576 stitches completed")
+        waitForEnabled("Redo")
+        compose.onNodeWithText("Redo").performClick()
+        waitForText("1 of 576 stitches completed")
+        waitForEnabled("Back")
+        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithText(name).performClick()
+        waitForText("1 of 576 stitches completed")
+    }
+
+    private fun waitForText(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun waitForEnabled(text: String) {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText(text) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+}
