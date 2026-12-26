@@ -51,7 +51,6 @@ import dev.pixelstitch.data.Pattern
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: Modifier = Modifier) {
@@ -175,23 +174,6 @@ private fun StitchCoordinates(pattern: Pattern, enabled: Boolean, onStitchClick:
     if (invalid) Text(stringResource(R.string.invalid_coordinates), color = MaterialTheme.colorScheme.error)
 }
 
-private data class GridGeometry(val cell: Float, val origin: Offset)
-
-private fun geometry(size: IntSize, width: Int, height: Int, zoom: Float, pan: Offset): GridGeometry {
-    val cell = min(size.width.toFloat() / width, size.height.toFloat() / height) * zoom
-    return GridGeometry(
-        cell,
-        Offset((size.width - width * cell) / 2f, (size.height - height * cell) / 2f) + pan,
-    )
-}
-
-private fun clampPan(size: IntSize, width: Int, height: Int, zoom: Float, pan: Offset): Offset {
-    val cell = min(size.width.toFloat() / width, size.height.toFloat() / height) * zoom
-    val maxX = max(0f, (width * cell - size.width) / 2f)
-    val maxY = max(0f, (height * cell - size.height) / 2f)
-    return Offset(pan.x.coerceIn(-maxX, maxX), pan.y.coerceIn(-maxY, maxY))
-}
-
 @Composable
 internal fun PatternGrid(
     pattern: Pattern,
@@ -240,13 +222,9 @@ internal fun PatternGrid(
             }
             .pointerInput(pattern.width, pattern.height, enabled) {
                 detectTapGestures { tap ->
-                    if (enabled && size.width > 0 && size.height > 0) {
-                        val grid = geometry(size, pattern.width, pattern.height, zoom, Offset(panX, panY))
-                        val x = floor((tap.x - grid.origin.x) / grid.cell).toInt()
-                        val y = floor((tap.y - grid.origin.y) / grid.cell).toInt()
-                        if (x in 0 until pattern.width && y in 0 until pattern.height) {
-                            onStitchClick(y * pattern.width + x)
-                        }
+                    if (enabled) {
+                        stitchIndex(size, pattern.width, pattern.height, zoom, Offset(panX, panY), tap)
+                            ?.let(onStitchClick)
                     }
                 }
             },

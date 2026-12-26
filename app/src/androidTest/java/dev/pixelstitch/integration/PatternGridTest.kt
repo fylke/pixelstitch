@@ -1,4 +1,4 @@
-package dev.pixelstitch
+package dev.pixelstitch.integration
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
+import dev.pixelstitch.PatternGrid
 import dev.pixelstitch.data.PaletteColor
 import dev.pixelstitch.data.Pattern
 import org.junit.Assert.assertEquals

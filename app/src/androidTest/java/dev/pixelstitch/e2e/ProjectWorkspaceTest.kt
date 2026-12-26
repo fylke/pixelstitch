@@ -1,4 +1,4 @@
-package dev.pixelstitch
+package dev.pixelstitch.e2e
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasText
@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
+import dev.pixelstitch.MainActivity
 import org.junit.Rule
 import org.junit.Test
 

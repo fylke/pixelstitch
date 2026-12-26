@@ -1,8 +1,10 @@
-package dev.pixelstitch.data
+package dev.pixelstitch.integration
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.pixelstitch.data.Project
+import dev.pixelstitch.data.ProjectRepository
 import java.util.UUID
 import org.junit.After
 import org.junit.Assert.assertEquals
