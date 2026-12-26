@@ -5,8 +5,8 @@ The host needs a running Docker-compatible container engine and the VS Code Dev
 Containers extension. The image currently targets x86-64.
 
 The container includes JDK 17, Gradle 8.13, Android SDK command-line tools,
-platform-tools, API 36 and build-tools 35.0.0 and 36.0.0, plus `apkanalyzer`, `aapt`,
-`apktool`, and `jadx` for examining the supplied APK. Android SDK licenses are
+platform-tools, API 36 and build-tools 35.0.0 and 36.0.0, plus `actionlint`,
+`apkanalyzer`, `aapt`, `apktool`, and `jadx`. Android SDK licenses are
 accepted during the image build. The SDK versions are a starting point, not a
 decision about the new app's minimum or target Android version. Additional SDK
 packages can be installed with `sdkmanager`.

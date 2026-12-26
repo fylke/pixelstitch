@@ -32,16 +32,23 @@ include an emulator or automatically expose host devices.
 ```sh
 ./gradlew assembleDebug lintDebug
 ./gradlew testDebugUnitTest
+./gradlew :app:koverHtmlReportDebug :app:koverXmlReportDebug
+./gradlew ktlintCheck detekt
+actionlint
 ./gradlew connectedDebugAndroidTest
 ```
 
 - JVM unit tests live in `app/src/test/`.
+- Kover reports cover JVM unit tests only, not Android device tests; reports are
+  under `app/build/reports/kover/`.
 - Android integration tests, including Compose and real SQLite tests, live in
   `app/src/androidTest/java/dev/pixelstitch/integration/`.
 - End-to-end tests live in `app/src/androidTest/java/dev/pixelstitch/e2e/`.
 - Device tests require a connected device or emulator. For individual suite
-  commands, see [README.md](README.md#tests). Nightly CI runs all device tests
-  on API 26; the release workflow reuses those checks.
+  commands, see [README.md](README.md#checks-and-tests). Nightly CI runs all
+  device tests on API 26; the release workflow reuses those checks.
+- Existing Kotlin lint findings are baselined in `app/`; avoid regenerating
+  baselines to suppress new findings.
 - Run the smallest relevant tests for a change; include device tests for
   affected Android UI or SQLite behavior.
 

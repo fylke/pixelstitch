@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/androidTest/java/dev/pixelstitch/e2e/ProjectWorkspaceTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="31" column="16" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/androidTest/java/dev/pixelstitch/integration/PatternGridTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="81" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="81" column="29" source="standard:chain-method-continuation" />
+        <error line="83" column="27" source="standard:chain-method-continuation" />
+        <error line="95" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="95" column="29" source="standard:chain-method-continuation" />
+        <error line="97" column="27" source="standard:chain-method-continuation" />
+        <error line="104" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="104" column="47" source="standard:function-signature" />
+        <error line="105" column="15" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/androidTest/java/dev/pixelstitch/integration/ProjectRepositoryTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="59" column="23" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/main/java/dev/pixelstitch/GridGeometry.kt">
+        <error line="9" column="34" source="standard:class-signature" />
+        <error line="9" column="51" source="standard:class-signature" />
+        <error line="9" column="69" source="standard:class-signature" />
+        <error line="11" column="23" source="standard:function-signature" />
+        <error line="11" column="38" source="standard:function-signature" />
+        <error line="11" column="50" source="standard:function-signature" />
+        <error line="11" column="63" source="standard:function-signature" />
+        <error line="11" column="76" source="standard:function-signature" />
+        <error line="11" column="87" source="standard:function-signature" />
+        <error line="19" column="23" source="standard:function-signature" />
+        <error line="19" column="38" source="standard:function-signature" />
+        <error line="19" column="50" source="standard:function-signature" />
+        <error line="19" column="63" source="standard:function-signature" />
+        <error line="19" column="76" source="standard:function-signature" />
+        <error line="19" column="87" source="standard:function-signature" />
+    </file>
+    <file name="src/main/java/dev/pixelstitch/MainActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="52" column="13" source="standard:function-naming" />
+        <error line="81" column="29" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/main/java/dev/pixelstitch/PatternWorkspace.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="56" column="5" source="standard:function-naming" />
+        <error line="56" column="22" source="standard:function-signature" />
+        <error line="56" column="45" source="standard:function-signature" />
+        <error line="56" column="70" source="standard:function-signature" />
+        <error line="56" column="99" source="standard:function-signature" />
+        <error line="138" column="13" source="standard:function-naming" />
+        <error line="138" column="31" source="standard:function-signature" />
+        <error line="138" column="49" source="standard:function-signature" />
+        <error line="138" column="67" source="standard:function-signature" />
+        <error line="138" column="95" source="standard:function-signature" />
+        <error line="145" column="31" source="standard:statement-wrapping" />
+        <error line="145" column="43" source="standard:statement-wrapping" />
+        <error line="145" column="60" source="standard:statement-wrapping" />
+        <error line="154" column="31" source="standard:statement-wrapping" />
+        <error line="154" column="40" source="standard:statement-wrapping" />
+        <error line="154" column="57" source="standard:statement-wrapping" />
+        <error line="178" column="14" source="standard:function-naming" />
+        <error line="190" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="191" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="193" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="198" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="200" column="48" source="standard:argument-list-wrapping" />
+        <error line="200" column="77" source="standard:argument-list-wrapping" />
+        <error line="206" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="208" column="57" source="standard:if-else-wrapping" />
+        <error line="208" column="57" source="standard:multiline-if-else" />
+        <error line="209" column="18" source="standard:if-else-wrapping" />
+        <error line="209" column="18" source="standard:multiline-if-else" />
+        <error line="214" column="17" source="standard:chain-method-continuation" />
+        <error line="214" column="32" source="standard:chain-method-continuation" />
+        <error line="223" column="13" source="standard:chain-method-continuation" />
+        <error line="243" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="261" column="34" source="standard:wrapping" />
+        <error line="261" column="34" source="standard:argument-list-wrapping" />
+        <error line="261" column="47" source="standard:argument-list-wrapping" />
+        <error line="262" column="83" source="standard:argument-list-wrapping" />
+        <error line="262" column="108" source="standard:wrapping" />
+        <error line="262" column="109" source="standard:argument-list-wrapping" />
+        <error line="262" column="109" source="standard:trailing-comma-on-call-site" />
+        <error line="263" column="34" source="standard:wrapping" />
+        <error line="263" column="34" source="standard:argument-list-wrapping" />
+        <error line="263" column="47" source="standard:argument-list-wrapping" />
+        <error line="264" column="83" source="standard:argument-list-wrapping" />
+        <error line="264" column="108" source="standard:wrapping" />
+        <error line="264" column="109" source="standard:argument-list-wrapping" />
+        <error line="264" column="109" source="standard:trailing-comma-on-call-site" />
+        <error line="266" column="30" source="standard:wrapping" />
+        <error line="266" column="30" source="standard:argument-list-wrapping" />
+        <error line="266" column="46" source="standard:argument-list-wrapping" />
+        <error line="266" column="55" source="standard:argument-list-wrapping" />
+        <error line="267" column="71" source="standard:chain-method-continuation" />
+        <error line="267" column="89" source="standard:wrapping" />
+        <error line="267" column="90" source="standard:argument-list-wrapping" />
+        <error line="267" column="90" source="standard:trailing-comma-on-call-site" />
+    </file>
+    <file name="src/main/java/dev/pixelstitch/ProjectViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="34" column="35" source="standard:class-signature" />
+        <error line="34" column="51" source="standard:class-signature" />
+        <error line="34" column="72" source="standard:class-signature" />
+        <error line="34" column="90" source="standard:class-signature" />
+        <error line="36" column="24" source="standard:class-signature" />
+        <error line="36" column="48" source="standard:class-signature" />
+        <error line="80" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="97" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="98" column="40" source="standard:argument-list-wrapping" />
+        <error line="98" column="56" source="standard:argument-list-wrapping" />
+        <error line="99" column="34" source="standard:argument-list-wrapping" />
+        <error line="99" column="56" source="standard:argument-list-wrapping" />
+        <error line="100" column="30" source="standard:argument-list-wrapping" />
+        <error line="142" column="28" source="standard:function-signature" />
+        <error line="142" column="52" source="standard:function-signature" />
+        <error line="142" column="69" source="standard:function-signature" />
+        <error line="142" column="84" source="standard:function-signature" />
+        <error line="153" column="33" source="standard:statement-wrapping" />
+        <error line="153" column="63" source="standard:statement-wrapping" />
+        <error line="153" column="81" source="standard:statement-wrapping" />
+        <error line="154" column="33" source="standard:statement-wrapping" />
+        <error line="154" column="63" source="standard:statement-wrapping" />
+        <error line="154" column="81" source="standard:statement-wrapping" />
+        <error line="155" column="31" source="standard:statement-wrapping" />
+        <error line="155" column="48" source="standard:statement-wrapping" />
+        <error line="155" column="62" source="standard:statement-wrapping" />
+        <error line="157" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="158" column="68" source="standard:argument-list-wrapping" />
+        <error line="159" column="50" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/main/java/dev/pixelstitch/data/ProjectRepository.kt">
+        <error line="10" column="20" source="standard:class-signature" />
+        <error line="10" column="36" source="standard:class-signature" />
+        <error line="10" column="54" source="standard:class-signature" />
+        <error line="10" column="73" source="standard:class-signature" />
+        <error line="12" column="25" source="standard:class-signature" />
+        <error line="12" column="38" source="standard:class-signature" />
+        <error line="12" column="56" source="standard:class-signature" />
+        <error line="12" column="69" source="standard:class-signature" />
+        <error line="22" column="25" source="standard:class-signature" />
+        <error line="22" column="43" source="standard:class-signature" />
+        <error line="22" column="79" source="standard:class-signature" />
+        <error line="25" column="31" source="standard:function-expression-body" />
+        <error line="26" column="41" source="standard:chain-method-continuation" />
+        <error line="47" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="66" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="66" column="25" source="standard:chain-method-continuation" />
+        <error line="67" column="24" source="standard:argument-list-wrapping" />
+        <error line="67" column="61" source="standard:argument-list-wrapping" />
+        <error line="68" column="33" source="standard:argument-list-wrapping" />
+        <error line="68" column="39" source="standard:argument-list-wrapping" />
+        <error line="68" column="45" source="standard:argument-list-wrapping" />
+        <error line="76" column="18" source="standard:chain-method-continuation" />
+        <error line="77" column="25" source="standard:argument-list-wrapping" />
+        <error line="78" column="31" source="standard:argument-list-wrapping" />
+        <error line="78" column="51" source="standard:argument-list-wrapping" />
+        <error line="78" column="57" source="standard:argument-list-wrapping" />
+        <error line="78" column="63" source="standard:argument-list-wrapping" />
+        <error line="86" column="31" source="standard:condition-wrapping" />
+        <error line="86" column="46" source="standard:condition-wrapping" />
+        <error line="87" column="52" source="standard:condition-wrapping" />
+        <error line="97" column="22" source="standard:function-signature" />
+        <error line="97" column="41" source="standard:function-signature" />
+        <error line="97" column="53" source="standard:function-signature" />
+        <error line="97" column="71" source="standard:function-signature" />
+        <error line="101" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="101" column="30" source="standard:chain-method-continuation" />
+        <error line="102" column="29" source="standard:argument-list-wrapping" />
+        <error line="102" column="51" source="standard:argument-list-wrapping" />
+        <error line="102" column="69" source="standard:argument-list-wrapping" />
+        <error line="103" column="23" source="standard:argument-list-wrapping" />
+        <error line="103" column="29" source="standard:argument-list-wrapping" />
+        <error line="125" column="32" source="standard:class-signature" />
+        <error line="125" column="50" source="standard:class-signature" />
+        <error line="125" column="62" source="standard:class-signature" />
+        <error line="126" column="5" source="standard:class-signature" />
+        <error line="144" column="28" source="standard:function-signature" />
+        <error line="144" column="48" source="standard:function-signature" />
+        <error line="144" column="65" source="standard:function-signature" />
+        <error line="144" column="80" source="standard:function-signature" />
+        <error line="172" column="33" source="standard:function-signature" />
+        <error line="172" column="53" source="standard:function-signature" />
+        <error line="172" column="70" source="standard:function-signature" />
+        <error line="175" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="184" column="22" source="standard:wrapping" />
+        <error line="184" column="39" source="standard:wrapping" />
+        <error line="184" column="40" source="standard:multiline-expression-wrapping" />
+        <error line="190" column="5" source="standard:wrapping" />
+        <error line="196" column="26" source="standard:wrapping" />
+        <error line="196" column="42" source="standard:wrapping" />
+        <error line="196" column="43" source="standard:multiline-expression-wrapping" />
+        <error line="201" column="9" source="standard:wrapping" />
+    </file>
+</baseline>

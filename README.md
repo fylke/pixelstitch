@@ -18,13 +18,35 @@ The app requires Android 8.0 (API 26) or later. To build a debug APK:
 ./gradlew assembleDebug
 ```
 
-## Tests
+## Checks and tests
+
+Run Kotlin formatting and static analysis checks, plus GitHub Actions workflow
+validation (`actionlint` is included in the development container):
+
+```sh
+./gradlew ktlintCheck detekt
+actionlint
+```
+
+Existing Kotlin findings are recorded in the baselines in `app/`; new findings
+fail the checks. Remove entries as issues are fixed rather than regenerating the
+baselines to hide new findings.
 
 Run the JVM unit tests without a device:
 
 ```sh
 ./gradlew testDebugUnitTest
 ```
+
+Generate Kover coverage reports for the debug JVM unit tests with:
+
+```sh
+./gradlew :app:koverHtmlReportDebug :app:koverXmlReportDebug
+```
+
+The HTML report is at `app/build/reports/kover/htmlDebug/index.html` and the
+XML report at `app/build/reports/kover/reportDebug.xml`. These reports do not
+include Android device tests and do not enforce a coverage threshold.
 
 Run the Android integration tests (Compose components and SQLite) or the
 end-to-end tests on a connected device or emulator:
@@ -37,9 +59,10 @@ end-to-end tests on a connected device or emulator:
 Run all device tests together with `./gradlew connectedDebugAndroidTest`.
 See the [development container guide](.devcontainer/README.md) for SDK setup.
 
-The [nightly workflow](.github/workflows/nightly.yml) builds and lints the app
-and runs JVM unit tests and all device tests on an Android 8.0 emulator at
-02:17 UTC. It can also be started manually from GitHub Actions.
+The [fast checks](.github/workflows/checks.yml) run on pull requests. The
+[nightly workflow](.github/workflows/nightly.yml) runs those checks and all
+device tests on an Android 8.0 emulator at 02:17 UTC. Both can also be started
+manually from GitHub Actions.
 
 ## Releases
 

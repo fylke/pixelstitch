@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("io.gitlab.arturbosch.detekt")
+    id("org.jlleitschuh.gradle.ktlint")
+    id("org.jetbrains.kotlinx.kover")
 }
 
 android {
@@ -29,6 +32,18 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+ktlint {
+    version.set("1.5.0")
+    baseline.set(file("ktlint-baseline.xml"))
+}
+
+detekt {
+    source.setFrom("src/main/java", "src/test/java", "src/androidTest/java")
+    baseline = file("detekt-baseline.xml")
+    config.setFrom(rootProject.file("config/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 dependencies {

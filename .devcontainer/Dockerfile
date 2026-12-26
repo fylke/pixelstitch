@@ -3,6 +3,8 @@ FROM mcr.microsoft.com/devcontainers/base:1-bookworm
 ARG ANDROID_COMMAND_LINE_TOOLS_VERSION=13114758
 ARG GRADLE_VERSION=8.13
 ARG JADX_VERSION=1.5.2
+ARG ACTIONLINT_VERSION=1.7.12
+ARG ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
@@ -37,3 +39,8 @@ RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSIO
     && unzip -q /tmp/jadx.zip -d /opt/jadx \
     && chmod +x /opt/jadx/bin/jadx /opt/jadx/bin/jadx-gui \
     && rm /tmp/jadx.zip
+
+RUN curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -o /tmp/actionlint.tar.gz \
+    && echo "${ACTIONLINT_SHA256}  /tmp/actionlint.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/actionlint.tar.gz -C /usr/local/bin actionlint \
+    && rm /tmp/actionlint.tar.gz

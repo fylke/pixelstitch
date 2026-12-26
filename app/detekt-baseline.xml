@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:PatternWorkspace.kt$x == null || y == null || x !in 1..pattern.width || y !in 1..pattern.height</ID>
+    <ID>ComplexCondition:ProjectRepository.kt$ProjectRepository$width &lt;= 0 || height &lt;= 0 || width.toLong() * height != stitches.size.toLong() || stitches.size != completed.size || palette.isEmpty() || stitches.any { stitch -&gt; (stitch.toInt() and 0xff) !in paletteIds } || completed.any { it != 0.toByte() &amp;&amp; it != 1.toByte() }</ID>
+    <ID>LongMethod:MainActivity.kt$@Composable private fun PixelstitchScreen(model: ProjectViewModel = viewModel())</ID>
+    <ID>LongMethod:PatternWorkspace.kt$@Composable fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:PatternWorkspace.kt$@Composable internal fun PatternGrid( pattern: Pattern, selectedColor: Int?, enabled: Boolean, onStitchClick: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:GridGeometry.kt$( size: IntSize, width: Int, height: Int, zoom: Float, pan: Offset, tap: Offset, )</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$0.08f</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$0.2f</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$0.8f</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$0xff</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$20f</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$255</ID>
+    <ID>MagicNumber:PatternWorkspace.kt$3f</ID>
+    <ID>MagicNumber:ProjectRepository.kt$16</ID>
+    <ID>MagicNumber:ProjectRepository.kt$20</ID>
+    <ID>MagicNumber:ProjectRepository.kt$24</ID>
+    <ID>MagicNumber:ProjectRepository.kt$3</ID>
+    <ID>MagicNumber:ProjectRepository.kt$7</ID>
+    <ID>MagicNumber:ProjectRepository.kt$ProjectRepository$0xff</ID>
+    <ID>MagicNumber:ProjectRepository.kt$ProjectRepository$3</ID>
+    <ID>MaxLineLength:PatternGridTest.kt$PatternGridTest$listOf(PaletteColor(0, "Red", android.graphics.Color.RED), PaletteColor(1, "Blue", android.graphics.Color.BLUE))</ID>
+    <ID>MaxLineLength:PatternWorkspace.kt$val grid = geometry(IntSize(size.width.toInt(), size.height.toInt()), pattern.width, pattern.height, zoom, Offset(panX, panY))</ID>
+    <ID>MaxLineLength:ProjectRepositoryTest.kt$ProjectRepositoryTest$db.execSQL("CREATE TABLE projects (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL)")</ID>
+    <ID>TooManyFunctions:ProjectViewModel.kt$ProjectViewModel : AndroidViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>
