@@ -80,4 +80,24 @@
     <string name="project_name_required">Enter a project name.</string>
     <string name="projects_load_error">Could not load projects. Please try again.</string>
     <string name="project_create_error">Could not save the project. Please try again.</string>
+    <string name="search_projects">Search projects</string>
+    <string name="rename">Rename</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="delete">Delete</string>
+    <string name="rename_project">Rename project</string>
+    <string name="delete_project">Delete project</string>
+    <string name="delete_project_confirmation">Delete this project and its pattern from this device?</string>
+    <string name="project_action_error">Could not update the project. Please try again.</string>
+    <string name="fabric_calculator">Fabric calculator</string>
+    <string name="fabric_calculator_dimensions">Pattern: %1$d by %2$d stitches</string>
+    <string name="fabric_count">Fabric count (stitches per inch)</string>
+    <string name="seam_allowance">Seam allowance per side</string>
+    <string name="inches">Inches</string>
+    <string name="centimeters">Centimeters</string>
+    <string name="calculate">Calculate</string>
+    <string name="fabric_result">Fabric size: %1$s by %2$s %3$s</string>
+    <string name="invalid_fabric_settings">Enter a positive fabric count and a non-negative seam allowance.</string>
+    <string name="export_image">Export image</string>
+    <string name="export_pdf">Export PDF</string>
+    <string name="export_error">Could not create or share the export. Please try again.</string>
 </resources>

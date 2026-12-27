@@ -38,10 +38,10 @@
 
 ## 5. Supporting workflows
 
-- [ ] 5.1 Add a fabric calculator for stitch dimensions and physical measurements.
-- [ ] 5.2 Expand project management workflows.
-- [ ] 5.3 Add image export and sharing.
-- [ ] 5.4 Add PDF export and sharing.
+- [x] 5.1 Add a fabric calculator for stitch dimensions and physical measurements.
+- [x] 5.2 Expand project management workflows.
+- [x] 5.3 Add image export and sharing.
+- [x] 5.4 Add PDF export and sharing.
 - [ ] 5.5 Test calculations, exports, and sharing on supported Android versions.
 
 ## 6. Testing and polish

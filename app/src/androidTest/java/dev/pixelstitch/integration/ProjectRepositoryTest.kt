@@ -45,6 +45,26 @@ class ProjectRepositoryTest {
     }
 
     @Test
+    fun renameDuplicateAndDeleteProjects() {
+        ProjectRepository(context, databaseName).use { repository ->
+            val created = repository.create("Original", samplePattern())
+            val renamed = repository.rename(created.id, "  Renamed  ")
+            assertEquals("Renamed", renamed.name)
+
+            val duplicate = repository.duplicate(created.id)
+            assertEquals("Renamed copy", duplicate.name)
+            assertEquals(2, repository.list().size)
+            assertArrayEquals(
+                repository.loadPattern(created.id).stitches,
+                repository.loadPattern(duplicate.id).stitches,
+            )
+
+            repository.delete(duplicate.id)
+            assertEquals(listOf(renamed), repository.list())
+        }
+    }
+
+    @Test
     fun blankNamesAreRejectedWithoutSaving() {
         ProjectRepository(context, databaseName).use { repository ->
             try {

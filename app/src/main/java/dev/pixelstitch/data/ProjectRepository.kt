@@ -72,6 +72,31 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
         return project
     }
 
+    fun rename(projectId: String, name: String): Project {
+        val trimmedName = name.trim()
+        require(trimmedName.isNotEmpty()) { "Project name must not be empty" }
+        val values = ContentValues().apply { put("name", trimmedName) }
+        val db = database.writableDatabase
+        if (db.update("projects", values, "id = ?", arrayOf(projectId)) != 1) {
+            throw SQLiteException("Project not found")
+        }
+        return list().single { it.id == projectId }
+    }
+
+    fun delete(projectId: String) {
+        val db = database.writableDatabase
+        if (db.delete("projects", "id = ?", arrayOf(projectId)) != 1) {
+            throw SQLiteException("Project not found")
+        }
+    }
+
+    fun duplicate(projectId: String): Project {
+        val source = list().firstOrNull { it.id == projectId }
+            ?: throw SQLiteException("Project not found")
+        val pattern = loadPattern(projectId)
+        return create("${source.name} copy", pattern)
+    }
+
     fun loadPattern(projectId: String): Pattern {
         val db = database.readableDatabase
         val palette = db.query(

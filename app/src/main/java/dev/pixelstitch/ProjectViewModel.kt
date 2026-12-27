@@ -30,6 +30,8 @@ data class ProjectUiState(
     val progressError: Int? = null,
     val editError: Int? = null,
     val paletteError: Int? = null,
+    val projectActionError: Int? = null,
+    val exportError: Int? = null,
     val selectedColor: Int? = null,
     val editMode: Boolean = false,
     val editColor: Int? = null,
@@ -159,6 +161,91 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                 selectedProject = null, pattern = null, editMode = false, editColor = null,
                 editError = null, paletteError = null, canUndo = false, canRedo = false,
             )
+        }
+    }
+
+    fun renameProject(projectId: String, name: String) {
+        if (state.saving) return
+        state = state.copy(saving = true, projectActionError = null)
+        viewModelScope.launch {
+            try {
+                val updated = withContext(Dispatchers.IO) { repository.rename(projectId, name) }
+                state = state.copy(
+                    projects = state.projects.map { if (it.id == projectId) updated else it },
+                    selectedProject = if (state.selectedProject?.id == projectId) updated else state.selectedProject,
+                    saving = false,
+                )
+            } catch (error: SQLiteException) {
+                Log.e("ProjectViewModel", "Failed to rename project", error)
+                state = state.copy(saving = false, projectActionError = R.string.project_action_error)
+            } catch (error: IllegalArgumentException) {
+                Log.e("ProjectViewModel", "Rejected project rename", error)
+                state = state.copy(saving = false, projectActionError = R.string.project_action_error)
+            }
+        }
+    }
+
+    fun duplicateProject(projectId: String) {
+        if (state.saving) return
+        state = state.copy(saving = true, projectActionError = null)
+        viewModelScope.launch {
+            try {
+                val duplicate = withContext(Dispatchers.IO) { repository.duplicate(projectId) }
+                state = state.copy(
+                    projects = listOf(duplicate) + state.projects,
+                    saving = false,
+                )
+            } catch (error: SQLiteException) {
+                Log.e("ProjectViewModel", "Failed to duplicate project", error)
+                state = state.copy(saving = false, projectActionError = R.string.project_action_error)
+            }
+        }
+    }
+
+    fun deleteProject(projectId: String) {
+        if (state.saving) return
+        state = state.copy(saving = true, projectActionError = null)
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { repository.delete(projectId) }
+                state = state.copy(
+                    projects = state.projects.filterNot { it.id == projectId },
+                    selectedProject = if (state.selectedProject?.id == projectId) null else state.selectedProject,
+                    pattern = if (state.selectedProject?.id == projectId) null else state.pattern,
+                    saving = false,
+                )
+            } catch (error: SQLiteException) {
+                Log.e("ProjectViewModel", "Failed to delete project", error)
+                state = state.copy(saving = false, projectActionError = R.string.project_action_error)
+            }
+        }
+    }
+
+    fun exportImage() {
+        val project = state.selectedProject ?: return
+        val pattern = state.pattern ?: return
+        state = state.copy(exportError = null)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                PatternExporter.shareImage(getApplication(), project.name, pattern)
+            } catch (error: Exception) {
+                Log.e("ProjectViewModel", "Failed to export image", error)
+                state = state.copy(exportError = R.string.export_error)
+            }
+        }
+    }
+
+    fun exportPdf() {
+        val project = state.selectedProject ?: return
+        val pattern = state.pattern ?: return
+        state = state.copy(exportError = null)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                PatternExporter.sharePdf(getApplication(), project.name, pattern)
+            } catch (error: Exception) {
+                Log.e("ProjectViewModel", "Failed to export PDF", error)
+                state = state.copy(exportError = R.string.export_error)
+            }
         }
     }
 

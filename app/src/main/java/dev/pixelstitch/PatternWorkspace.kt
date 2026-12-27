@@ -60,6 +60,7 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
     val project = state.selectedProject ?: return
     var showPaletteEditor by rememberSaveable { mutableStateOf(false) }
     var paletteEditorId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showFabricCalculator by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -188,6 +189,21 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
                     TextButton(onClick = model::redo, enabled = state.canRedo && !state.saving) {
                         Text(stringResource(R.string.redo))
                     }
+                    TextButton(onClick = { showFabricCalculator = true }) {
+                        Text(stringResource(R.string.fabric_calculator))
+                    }
+                    TextButton(onClick = model::exportImage) {
+                        Text(stringResource(R.string.export_image))
+                    }
+                    TextButton(onClick = model::exportPdf) {
+                        Text(stringResource(R.string.export_pdf))
+                    }
+                }
+                state.exportError?.let {
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                }
+                if (showFabricCalculator) {
+                    FabricCalculatorDialog(pattern, onDismiss = { showFabricCalculator = false })
                 }
                 StitchCoordinates(
                     pattern,
@@ -221,6 +237,92 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
             }
         }
     }
+}
+
+@Composable
+private fun FabricCalculatorDialog(
+    pattern: Pattern,
+    onDismiss: () -> Unit,
+) {
+    var count by rememberSaveable { mutableStateOf("") }
+    var seam by rememberSaveable { mutableStateOf("1") }
+    var unit by rememberSaveable { mutableStateOf(FabricUnit.INCHES.name) }
+    var invalid by rememberSaveable { mutableStateOf(false) }
+    var result by remember { mutableStateOf<FabricMeasurement?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.fabric_calculator)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.fabric_calculator_dimensions, pattern.width, pattern.height))
+                OutlinedTextField(
+                    value = count,
+                    onValueChange = { count = it; invalid = false; result = null },
+                    label = { Text(stringResource(R.string.fabric_count)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                OutlinedTextField(
+                    value = seam,
+                    onValueChange = { seam = it; invalid = false; result = null },
+                    label = { Text(stringResource(R.string.seam_allowance)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = unit == FabricUnit.INCHES.name,
+                        onClick = { unit = FabricUnit.INCHES.name; result = null },
+                        label = { Text(stringResource(R.string.inches)) },
+                    )
+                    FilterChip(
+                        selected = unit == FabricUnit.CENTIMETERS.name,
+                        onClick = { unit = FabricUnit.CENTIMETERS.name; result = null },
+                        label = { Text(stringResource(R.string.centimeters)) },
+                    )
+                }
+                result?.let {
+                    val width = "%.2f".format(it.width)
+                    val height = "%.2f".format(it.height)
+                    val unitName = if (it.unit == FabricUnit.INCHES) {
+                        stringResource(R.string.inches)
+                    } else {
+                        stringResource(R.string.centimeters)
+                    }
+                    Text(stringResource(R.string.fabric_result, width, height, unitName))
+                }
+                if (invalid) {
+                    Text(stringResource(R.string.invalid_fabric_settings), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val fabricCount = count.toDoubleOrNull()
+                val allowance = seam.toDoubleOrNull()
+                if (fabricCount == null || allowance == null) {
+                    invalid = true
+                } else {
+                    try {
+                        result = calculateFabricSize(
+                            pattern.width,
+                            pattern.height,
+                            fabricCount,
+                            allowance,
+                            FabricUnit.valueOf(unit),
+                        )
+                        invalid = false
+                    } catch (_: IllegalArgumentException) {
+                        invalid = true
+                    }
+                }
+            }) { Text(stringResource(R.string.calculate)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 @Composable
