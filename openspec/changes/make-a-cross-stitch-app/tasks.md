@@ -19,13 +19,13 @@
 
 ## 3. Pattern editing
 
-- [ ] 3.1 Add individual stitch editing.
-- [ ] 3.2 Add painting across multiple stitches.
-- [ ] 3.3 Add palette creation, rename, reorder, and color editing.
-- [ ] 3.4 Add symbol editing independent of the lite app restrictions.
-- [ ] 3.5 Include edits in undo/redo and scope history to the open workspace.
-- [ ] 3.6 Persist editing operations with the project.
-- [ ] 3.7 Test edits, palette changes, symbols, and undo/redo across reopen.
+- [x] 3.1 Add individual stitch editing.
+- [x] 3.2 Add painting across multiple stitches.
+- [x] 3.3 Add palette creation, rename, reorder, and color editing.
+- [x] 3.4 Add symbol editing independent of the lite app restrictions.
+- [x] 3.5 Include edits in undo/redo and scope history to the open workspace.
+- [x] 3.6 Persist editing operations with the project.
+- [x] 3.7 Test edits, palette changes, symbols, and undo/redo across reopen.
 
 ## 4. Pattern creation
 

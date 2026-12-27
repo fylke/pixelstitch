@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.pixelstitch.data.Project
 import dev.pixelstitch.data.Pattern
+import dev.pixelstitch.data.PaletteColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,20 +27,43 @@ data class ProjectUiState(
     val patternLoading: Boolean = false,
     val patternError: Int? = null,
     val progressError: Int? = null,
+    val editError: Int? = null,
+    val paletteError: Int? = null,
     val selectedColor: Int? = null,
+    val editMode: Boolean = false,
+    val editColor: Int? = null,
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
 )
 
-private data class ProgressChange(val index: Int, val before: Boolean, val after: Boolean)
+private sealed interface WorkspaceChange
+
+private data class ProgressChange(
+    val index: Int,
+    val before: Boolean,
+    val after: Boolean,
+) : WorkspaceChange
+
+private data class StitchChange(
+    val before: Map<Int, Int>,
+    val after: Map<Int, Int>,
+) : WorkspaceChange
+
+private data class PaletteChange(
+    val before: List<PaletteColor>,
+    val after: List<PaletteColor>,
+    val remap: Map<Int, Int>,
+    val beforeStitches: Map<Int, Int>,
+    val afterStitches: Map<Int, Int>,
+) : WorkspaceChange
 
 class ProjectViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as PixelstitchApplication).projects
 
     var state by mutableStateOf(ProjectUiState())
         private set
-    private val undo = mutableListOf<ProgressChange>()
-    private val redo = mutableListOf<ProgressChange>()
+    private val undo = mutableListOf<WorkspaceChange>()
+    private val redo = mutableListOf<WorkspaceChange>()
 
     init {
         loadProjects()
@@ -116,7 +140,12 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
 
     fun closeProject() {
         if (!state.saving) {
-            state = state.copy(selectedProject = null, pattern = null)
+            undo.clear()
+            redo.clear()
+            state = state.copy(
+                selectedProject = null, pattern = null, editMode = false, editColor = null,
+                editError = null, paletteError = null, canUndo = false, canRedo = false,
+            )
         }
     }
 
@@ -124,11 +153,106 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         state = state.copy(selectedColor = id)
     }
 
+    fun setEditMode(enabled: Boolean) {
+        state = state.copy(
+            editMode = enabled,
+            editColor = if (enabled) state.editColor ?: state.selectedColor ?: state.pattern?.palette?.firstOrNull()?.id else null,
+        )
+    }
+
+    fun selectEditColor(id: Int?) {
+        state = state.copy(editMode = true, editColor = id)
+    }
+
     fun toggleStitch(index: Int) {
         val pattern = state.pattern ?: return
         if (state.saving || index !in pattern.completed.indices) return
         val before = pattern.completed[index] != 0.toByte()
         saveChange(ProgressChange(index, before, !before), isUndo = false, isRedo = false)
+    }
+
+    fun editStitches(indices: List<Int>) {
+        val pattern = state.pattern ?: return
+        if (state.saving) return
+        val colorId = state.editColor
+        val fallback = pattern.palette.firstOrNull()?.id ?: return
+        val before = mutableMapOf<Int, Int>()
+        val after = mutableMapOf<Int, Int>()
+        indices.distinct().forEach { index ->
+            if (index in pattern.stitches.indices) {
+                val oldId = pattern.stitches[index].toInt() and 0xff
+                val newId = colorId ?: fallback
+                if (oldId != newId) {
+                    before[index] = oldId
+                    after[index] = newId
+                }
+            }
+        }
+        if (before.isNotEmpty()) {
+            saveChange(StitchChange(before, after), isUndo = false, isRedo = false)
+        }
+    }
+
+    fun addPaletteColor(name: String, argb: Int, symbol: Char) {
+        val pattern = state.pattern ?: return
+        if (state.saving) return
+        val nextId = (0..255).firstOrNull { id -> pattern.palette.none { it.id == id } } ?: return
+        val before = pattern.palette
+        val after = before + PaletteColor(nextId, name.trim(), argb, symbol)
+        applyPaletteChange(before, after)
+    }
+
+    fun updatePaletteColor(id: Int, name: String, argb: Int, symbol: Char) {
+        val pattern = state.pattern ?: return
+        if (state.saving) return
+        val before = pattern.palette
+        val after = before.map { if (it.id == id) it.copy(name = name.trim(), argb = argb, symbol = symbol) else it }
+        applyPaletteChange(before, after)
+    }
+
+    fun movePaletteColor(id: Int, offset: Int) {
+        val pattern = state.pattern ?: return
+        if (state.saving) return
+        val before = pattern.palette
+        val index = before.indexOfFirst { it.id == id }
+        val destination = (index + offset).coerceIn(0, before.lastIndex)
+        if (index < 0 || index == destination) return
+        val reordered = before.toMutableList()
+        val color = reordered.removeAt(index)
+        reordered.add(destination, color)
+        applyPaletteChange(before, reordered)
+    }
+
+    fun removePaletteColor(id: Int) {
+        val pattern = state.pattern ?: return
+        if (state.saving || pattern.palette.size <= 1) return
+        val before = pattern.palette
+        val replacement = before.firstOrNull { it.id != id } ?: return
+        val after = before.filter { it.id != id }
+        val beforeStitches = mutableMapOf<Int, Int>()
+        val afterStitches = mutableMapOf<Int, Int>()
+        pattern.stitches.forEachIndexed { index, stitch ->
+            val oldId = stitch.toInt() and 0xff
+            if (oldId == id) {
+                beforeStitches[index] = id
+                afterStitches[index] = replacement.id
+            }
+        }
+        applyPaletteChange(before, after, mapOf(id to replacement.id), beforeStitches, afterStitches)
+    }
+
+    private fun applyPaletteChange(
+        before: List<PaletteColor>,
+        after: List<PaletteColor>,
+        remap: Map<Int, Int> = emptyMap(),
+        beforeStitches: Map<Int, Int> = emptyMap(),
+        afterStitches: Map<Int, Int> = emptyMap(),
+    ) {
+        saveChange(
+            PaletteChange(before, after, remap, beforeStitches, afterStitches),
+            isUndo = false,
+            isRedo = false,
+        )
     }
 
     fun undo() {
@@ -139,28 +263,100 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         if (!state.saving && redo.isNotEmpty()) saveChange(redo.last(), isUndo = false, isRedo = true)
     }
 
-    private fun saveChange(change: ProgressChange, isUndo: Boolean, isRedo: Boolean) {
+    private fun saveChange(change: WorkspaceChange, isUndo: Boolean, isRedo: Boolean) {
         val project = state.selectedProject ?: return
-        val value = if (isUndo) change.before else change.after
-        state = state.copy(saving = true, progressError = null)
+        state = state.copy(saving = true, progressError = null, editError = null, paletteError = null)
         viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { repository.setCompleted(project.id, change.index, value) }
+                withContext(Dispatchers.IO) {
+                    when (change) {
+                        is ProgressChange -> {
+                            val value = if (isUndo) change.before else change.after
+                            repository.setCompleted(project.id, change.index, value)
+                        }
+                        is StitchChange -> {
+                            val values = if (isUndo) change.before else change.after
+                            repository.setStitches(project.id, values)
+                        }
+                        is PaletteChange -> {
+                            if (isUndo) {
+                                repository.replacePalette(
+                                    project.id,
+                                    change.before,
+                                    emptyMap(),
+                                    change.beforeStitches,
+                                )
+                            } else {
+                                repository.replacePalette(
+                                    project.id,
+                                    change.after,
+                                    change.remap,
+                                    change.afterStitches,
+                                )
+                            }
+                        }
+                    }
+                }
                 val pattern = state.pattern ?: return@launch
-                val completed = pattern.completed.copyOf()
-                completed[change.index] = if (value) 1 else 0
+                val updatedPattern = when (change) {
+                    is ProgressChange -> {
+                        val value = if (isUndo) change.before else change.after
+                        val completed = pattern.completed.copyOf()
+                        completed[change.index] = if (value) 1 else 0
+                        pattern.copy(completed = completed)
+                    }
+                    is StitchChange -> {
+                        val values = if (isUndo) change.before else change.after
+                        val stitches = pattern.stitches.copyOf()
+                        values.forEach { (index, colorId) -> stitches[index] = colorId.toByte() }
+                        pattern.copy(stitches = stitches)
+                    }
+                    is PaletteChange -> {
+                        val selectedPalette = if (isUndo) change.before else change.after
+                        val remap = if (isUndo) emptyMap() else change.remap
+                        val stitchChanges = if (isUndo) change.beforeStitches else change.afterStitches
+                        val stitches = pattern.stitches.copyOf()
+                        stitches.indices.forEach { index ->
+                            val oldId = stitches[index].toInt() and 0xff
+                            remap[oldId]?.let { stitches[index] = it.toByte() }
+                        }
+                        stitchChanges.forEach { (index, colorId) -> stitches[index] = colorId.toByte() }
+                        pattern.copy(palette = selectedPalette, stitches = stitches)
+                    }
+                }
                 when {
                     isUndo -> { undo.removeAt(undo.lastIndex); redo.add(change) }
                     isRedo -> { redo.removeAt(redo.lastIndex); undo.add(change) }
                     else -> { undo.add(change); redo.clear() }
                 }
                 state = state.copy(
-                    pattern = pattern.copy(completed = completed), saving = false,
+                    pattern = updatedPattern, saving = false,
                     canUndo = undo.isNotEmpty(), canRedo = redo.isNotEmpty(),
                 )
             } catch (error: SQLiteException) {
-                Log.e("ProjectViewModel", "Failed to save stitch progress", error)
-                state = state.copy(saving = false, progressError = R.string.progress_save_error)
+                Log.e("ProjectViewModel", "Failed to save workspace change", error)
+                val message = when (change) {
+                    is ProgressChange -> R.string.progress_save_error
+                    is StitchChange -> R.string.edit_save_error
+                    is PaletteChange -> R.string.palette_save_error
+                }
+                when (change) {
+                    is ProgressChange -> state = state.copy(saving = false, progressError = message)
+                    is StitchChange -> state = state.copy(saving = false, editError = message)
+                    is PaletteChange -> state = state.copy(saving = false, paletteError = message)
+                }
+            } catch (error: IllegalArgumentException) {
+                Log.e("ProjectViewModel", "Rejected invalid workspace change", error)
+                val message = when (change) {
+                    is ProgressChange -> R.string.progress_save_error
+                    is StitchChange -> R.string.edit_save_error
+                    is PaletteChange -> R.string.palette_save_error
+                }
+                when (change) {
+                    is ProgressChange -> state = state.copy(saving = false, progressError = message)
+                    is StitchChange -> state = state.copy(saving = false, editError = message)
+                    is PaletteChange -> state = state.copy(saving = false, paletteError = message)
+                }
             }
         }
     }

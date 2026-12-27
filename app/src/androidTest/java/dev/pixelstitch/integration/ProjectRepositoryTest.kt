@@ -95,6 +95,27 @@ class ProjectRepositoryTest {
     }
 
     @Test
+    fun migratesPaletteSymbolsWithoutLosingPatternData() {
+        val file = context.getDatabasePath(databaseName)
+        file.parentFile?.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE projects (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE patterns (project_id TEXT NOT NULL PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, width INTEGER NOT NULL, height INTEGER NOT NULL, stitches BLOB NOT NULL, completed BLOB NOT NULL)")
+            db.execSQL("CREATE TABLE palette (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, color_id INTEGER NOT NULL, name TEXT NOT NULL, argb INTEGER NOT NULL, PRIMARY KEY (project_id, color_id))")
+            db.execSQL("INSERT INTO projects VALUES ('symbol-id', 'Symbol project', 456)")
+            db.execSQL("INSERT INTO patterns VALUES ('symbol-id', 1, 1, X'01', X'00')")
+            db.execSQL("INSERT INTO palette VALUES ('symbol-id', 1, 'Teal', -12345678)")
+            db.version = 2
+        }
+        ProjectRepository(context, databaseName).use { repository ->
+            val pattern = repository.loadPattern("symbol-id")
+            assertEquals(1, pattern.width)
+            assertEquals('B', pattern.palette.single().symbol)
+            assertEquals(1, pattern.stitches[0].toInt() and 0xff)
+        }
+    }
+
+    @Test
     fun invalidProgressUpdateDoesNotChangeStoredProgress() {
         ProjectRepository(context, databaseName).use { repository ->
             val project = repository.create("Pattern")
@@ -107,6 +128,46 @@ class ProjectRepositoryTest {
                 assertEquals(1, progress[0].toInt())
                 assertFalse(progress.drop(1).any { it != 0.toByte() })
             }
+        }
+    }
+
+    @Test
+    fun stitchEditsAndPaletteChangesPersistAcrossRepositoryInstances() {
+        val project = ProjectRepository(context, databaseName).use { repository ->
+            val created = repository.create("Editable")
+            repository.setStitches(created.id, mapOf(0 to 2, 1 to 2))
+            val palette = repository.loadPattern(created.id).palette
+            repository.replacePalette(
+                created.id,
+                palette.map { if (it.id == 2) it.copy(name = "Warm coral", symbol = 'R') else it },
+            )
+            created
+        }
+        ProjectRepository(context, databaseName).use { repository ->
+            val pattern = repository.loadPattern(project.id)
+            assertEquals(2, pattern.stitches[0].toInt() and 0xff)
+            assertEquals(2, pattern.stitches[1].toInt() and 0xff)
+            val coral = pattern.palette.single { it.id == 2 }
+            assertEquals("Warm coral", coral.name)
+            assertEquals('R', coral.symbol)
+        }
+    }
+
+    @Test
+    fun removingPaletteColorRemapsItsStitches() {
+        ProjectRepository(context, databaseName).use { repository ->
+            val project = repository.create("Palette removal")
+            repository.setStitches(project.id, mapOf(0 to 2, 1 to 2))
+            val pattern = repository.loadPattern(project.id)
+            val replacement = pattern.palette.first { it.id != 2 }.id
+            repository.replacePalette(
+                project.id,
+                pattern.palette.filter { it.id != 2 },
+                mapOf(2 to replacement),
+            )
+            val updated = repository.loadPattern(project.id)
+            assertEquals(replacement, updated.stitches[0].toInt() and 0xff)
+            assertEquals(replacement, updated.stitches[1].toInt() and 0xff)
         }
     }
 }

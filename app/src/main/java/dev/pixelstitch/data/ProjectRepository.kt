@@ -9,7 +9,12 @@ import java.util.UUID
 
 data class Project(val id: String, val name: String, val createdAt: Long)
 
-data class PaletteColor(val id: Int, val name: String, val argb: Int)
+data class PaletteColor(
+    val id: Int,
+    val name: String,
+    val argb: Int,
+    val symbol: Char = '?',
+)
 
 data class Pattern(
     val width: Int,
@@ -64,12 +69,14 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
     fun loadPattern(projectId: String): Pattern {
         val db = database.readableDatabase
         val palette = db.query(
-            "palette", arrayOf("color_id", "name", "argb"), "project_id = ?",
+            "palette", arrayOf("color_id", "name", "argb", "symbol"), "project_id = ?",
             arrayOf(projectId), null, null, "color_id ASC",
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {
-                    add(PaletteColor(cursor.getInt(0), cursor.getString(1), cursor.getInt(2)))
+                    val symbolText = cursor.getString(3)
+                    val symbol = if (symbolText.isNotEmpty()) symbolText[0] else '?'
+                    add(PaletteColor(cursor.getInt(0), cursor.getString(1), cursor.getInt(2), symbol))
                 }
             }
         }
@@ -117,13 +124,113 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
         }
     }
 
+    fun setStitches(projectId: String, changes: Map<Int, Int>) {
+        if (changes.isEmpty()) return
+        val db = database.writableDatabase
+        db.beginTransaction()
+        try {
+            val pattern = db.query(
+                "patterns", arrayOf("stitches"), "project_id = ?", arrayOf(projectId),
+                null, null, null,
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) throw SQLiteException("Pattern not found")
+                cursor.getBlob(0)
+            }
+            val paletteIds = db.query(
+                "palette", arrayOf("color_id"), "project_id = ?", arrayOf(projectId),
+                null, null, null,
+            ).use { cursor ->
+                buildSet {
+                    while (cursor.moveToNext()) add(cursor.getInt(0))
+                }
+            }
+            changes.forEach { (index, colorId) ->
+                require(index in pattern.indices) { "Stitch index out of bounds" }
+                require(colorId in paletteIds) { "Palette color not found" }
+                pattern[index] = colorId.toByte()
+            }
+            val values = ContentValues().apply { put("stitches", pattern) }
+            if (db.update("patterns", values, "project_id = ?", arrayOf(projectId)) != 1) {
+                throw SQLiteException("Could not save pattern edits")
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun replacePalette(
+        projectId: String,
+        palette: List<PaletteColor>,
+        stitchRemap: Map<Int, Int> = emptyMap(),
+        stitchChanges: Map<Int, Int> = emptyMap(),
+    ) {
+        require(palette.isNotEmpty()) { "Palette must contain at least one color" }
+        require(palette.map { it.id }.distinct().size == palette.size) { "Palette color IDs must be unique" }
+        require(palette.all { it.id in 0..255 }) { "Palette color ID out of range" }
+        require(palette.all { it.name.isNotBlank() }) { "Palette color name must not be blank" }
+        require(palette.all { it.symbol.isLetterOrDigit() || it.symbol in ".*+#xX" }) {
+            "Palette symbol must be a single readable character"
+        }
+        require(palette.map { it.symbol }.distinct().size == palette.size) {
+            "Palette symbols must be unique"
+        }
+        val db = database.writableDatabase
+        db.beginTransaction()
+        try {
+            val newIds = palette.map { it.id }.toSet()
+            val stitches = db.query(
+                "patterns", arrayOf("stitches"), "project_id = ?", arrayOf(projectId),
+                null, null, null,
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) throw SQLiteException("Pattern not found")
+                cursor.getBlob(0)
+            }
+            stitchRemap.forEach { (oldId, newId) ->
+                require(oldId in 0..255 && newId in newIds) { "Invalid palette remap" }
+            }
+            stitches.indices.forEach { index ->
+                val oldId = stitches[index].toInt() and 0xff
+                val remapped = stitchRemap[oldId] ?: oldId
+                require(remapped in newIds) { "Pattern references a palette color that is not in the palette" }
+                stitches[index] = remapped.toByte()
+            }
+            stitchChanges.forEach { (index, colorId) ->
+                require(index in stitches.indices) { "Stitch index out of bounds" }
+                require(colorId in newIds) { "Palette color not found" }
+                stitches[index] = colorId.toByte()
+            }
+            db.delete("palette", "project_id = ?", arrayOf(projectId))
+            palette.forEach { color ->
+                db.insertOrThrow(
+                    "palette",
+                    null,
+                    ContentValues().apply {
+                        put("project_id", projectId)
+                        put("color_id", color.id)
+                        put("name", color.name)
+                        put("argb", color.argb)
+                        put("symbol", color.symbol.toString())
+                    },
+                )
+            }
+            val values = ContentValues().apply { put("stitches", stitches) }
+            if (db.update("patterns", values, "project_id = ?", arrayOf(projectId)) != 1) {
+                throw SQLiteException("Could not save palette changes")
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     override fun close() {
         database.close()
     }
 }
 
 private class ProjectsDatabase(context: Context, name: String) :
-    SQLiteOpenHelper(context, name, null, 2) {
+    SQLiteOpenHelper(context, name, null, 3) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
@@ -142,13 +249,23 @@ private class ProjectsDatabase(context: Context, name: String) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion != 1 || newVersion != 2) {
-            throw SQLiteException("Unsupported project database upgrade: $oldVersion to $newVersion")
+        if (oldVersion == 1 && newVersion == 3) {
+            createPatternTables(db)
+            db.query("projects", arrayOf("id"), null, null, null, null, null).use { cursor ->
+                while (cursor.moveToNext()) createSamplePattern(db, cursor.getString(0))
+            }
+            return
         }
-        createPatternTables(db)
-        db.query("projects", arrayOf("id"), null, null, null, null, null).use { cursor ->
-            while (cursor.moveToNext()) createSamplePattern(db, cursor.getString(0))
+        if (oldVersion == 2 && newVersion == 3) {
+            db.execSQL("ALTER TABLE palette ADD COLUMN symbol TEXT NOT NULL DEFAULT '?'")
+            val symbols = mapOf(0 to "A", 1 to "B", 2 to "C")
+            symbols.forEach { (id, symbol) ->
+                val values = ContentValues().apply { put("symbol", symbol) }
+                db.update("palette", values, "color_id = ?", arrayOf(id.toString()))
+            }
+            return
         }
+        throw SQLiteException("Unsupported project database upgrade: $oldVersion to $newVersion")
     }
 }
 
@@ -164,6 +281,7 @@ private fun createPatternTables(db: SQLiteDatabase) {
         """CREATE TABLE palette (
             project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
             color_id INTEGER NOT NULL, name TEXT NOT NULL, argb INTEGER NOT NULL,
+            symbol TEXT NOT NULL DEFAULT '?',
             PRIMARY KEY (project_id, color_id)
         )""",
     )
@@ -189,15 +307,16 @@ private fun createSamplePattern(db: SQLiteDatabase, projectId: String) {
         put("completed", ByteArray(stitches.size))
     })
     listOf(
-        PaletteColor(0, "Cream", 0xfff4e8cf.toInt()),
-        PaletteColor(1, "Teal", 0xff438b87.toInt()),
-        PaletteColor(2, "Coral", 0xffcf6e5f.toInt()),
+        PaletteColor(0, "Cream", 0xfff4e8cf.toInt(), 'A'),
+        PaletteColor(1, "Teal", 0xff438b87.toInt(), 'B'),
+        PaletteColor(2, "Coral", 0xffcf6e5f.toInt(), 'C'),
     ).forEach { color ->
         db.insertOrThrow("palette", null, ContentValues().apply {
             put("project_id", projectId)
             put("color_id", color.id)
             put("name", color.name)
             put("argb", color.argb)
+            put("symbol", color.symbol.toString())
         })
     }
 }
