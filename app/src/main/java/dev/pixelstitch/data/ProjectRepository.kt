@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import java.util.UUID
 
+private const val MAX_COLOR_ID = 0xff
+
 data class Project(val id: String, val name: String, val createdAt: Long)
 
 data class PaletteColor(
@@ -45,9 +47,13 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
         }
     }
 
-    fun create(name: String): Project {
+    fun create(
+        name: String,
+        pattern: Pattern,
+    ): Project {
         val trimmedName = name.trim()
         require(trimmedName.isNotEmpty()) { "Project name must not be empty" }
+        validateNewPattern(pattern)
         val project = Project(UUID.randomUUID().toString(), trimmedName, System.currentTimeMillis())
         val values = ContentValues().apply {
             put("id", project.id)
@@ -58,7 +64,7 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
         db.beginTransaction()
         try {
             db.insertOrThrow("projects", null, values)
-            createSamplePattern(db, project.id)
+            insertPattern(db, project.id, pattern)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -226,6 +232,60 @@ class ProjectRepository(context: Context, databaseName: String = "projects.db") 
 
     override fun close() {
         database.close()
+    }
+}
+
+private fun validateNewPattern(pattern: Pattern) {
+    requireValidDimensions(pattern.width, pattern.height)
+    require(
+        pattern.stitches.size == pattern.width * pattern.height &&
+            pattern.completed.size == pattern.stitches.size,
+    ) { "Invalid pattern dimensions" }
+    val ids = pattern.palette.map { it.id }.toSet()
+    require(ids.isNotEmpty() && ids.size == pattern.palette.size && ids.all { it in 0..MAX_COLOR_ID }) {
+        "Invalid palette"
+    }
+    require(
+        pattern.palette.all { it.name.isNotBlank() } &&
+            pattern.palette
+                .map { it.symbol }
+                .distinct()
+                .size == pattern.palette.size,
+    ) { "Invalid palette entries" }
+    require(
+        pattern.stitches.all { (it.toInt() and MAX_COLOR_ID) in ids } &&
+            pattern.completed.all { it == 0.toByte() || it == 1.toByte() },
+    ) { "Invalid stitch data" }
+}
+
+private fun insertPattern(
+    db: SQLiteDatabase,
+    projectId: String,
+    pattern: Pattern,
+) {
+    db.insertOrThrow(
+        "patterns",
+        null,
+        ContentValues().apply {
+            put("project_id", projectId)
+            put("width", pattern.width)
+            put("height", pattern.height)
+            put("stitches", pattern.stitches)
+            put("completed", pattern.completed)
+        },
+    )
+    pattern.palette.forEach { color ->
+        db.insertOrThrow(
+            "palette",
+            null,
+            ContentValues().apply {
+                put("project_id", projectId)
+                put("color_id", color.id)
+                put("name", color.name)
+                put("argb", color.argb)
+                put("symbol", color.symbol.toString())
+            },
+        )
     }
 }
 

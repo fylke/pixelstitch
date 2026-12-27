@@ -1,16 +1,22 @@
 # Pixelstitch
 
 Pixelstitch is an Android app for cross-stitch patterns, written in Kotlin.
-Create and reopen locally stored projects, explore their sample pattern, and
-mark stitches complete. Pinch to zoom, drag to pan, and select a palette color
-to highlight matching stitches. Progress is saved automatically; undo and redo
-are available while the project is open. Creating custom patterns and editing
-stitch colors are planned for later milestones.
+Create blank patterns or convert a selected image into a pattern. Image
+conversion lets you set the dimensions, select from generic thread colors,
+limit the number of colors, and preview the result before saving. Patterns can
+be up to 256 stitches per side. Transparent image pixels are placed on white.
+After changing image settings, generate a new preview before creating the project.
+
+Open locally stored projects to edit stitch colors and palettes or mark
+stitches complete. Pinch to zoom, drag to pan, and select a palette color to
+highlight matching stitches. Progress is saved automatically; undo and redo
+are available while the project is open.
 
 Projects are stored privately on the device. Backups are disabled, so
 uninstalling the app deletes them.
 
-See the [roadmap](ROADMAP.md) for planned milestones.
+See the [OpenSpec tasks](openspec/changes/make-a-cross-stitch-app/tasks.md) for
+planned milestones.
 
 The app requires Android 8.0 (API 26) or later. To build a debug APK:
 

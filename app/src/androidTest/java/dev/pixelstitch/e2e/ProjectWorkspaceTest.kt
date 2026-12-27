@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
@@ -41,6 +42,30 @@ class ProjectWorkspaceTest {
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText(name).performClick()
         waitForText("1 of 576 stitches completed")
+    }
+
+    @Test
+    fun blankPatternValidatesDimensionsAndReopens() {
+        val name = "Blank ${System.nanoTime()}"
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("New project") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("New project").performClick()
+        compose.onNodeWithText("Project name").performTextInput(name)
+        compose.onNodeWithText("Width").performTextClearance()
+        compose.onNodeWithText("Width").performTextInput("0")
+        compose.onNodeWithText("Create").performClick()
+        waitForText("Enter width and height between 1 and 256 stitches.")
+        compose.onNodeWithText("Width").performTextClearance()
+        compose.onNodeWithText("Width").performTextInput("3")
+        compose.onNodeWithText("Height").performTextClearance()
+        compose.onNodeWithText("Height").performTextInput("2")
+        compose.onNodeWithText("Create").performClick()
+        waitForText("0 of 6 stitches completed")
+        waitForEnabled("Back")
+        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithText(name).performClick()
+        waitForText("0 of 6 stitches completed")
     }
 
     private fun waitForText(text: String) {

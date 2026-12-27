@@ -29,11 +29,11 @@
 
 ## 4. Pattern creation
 
-- [ ] 4.1 Add blank pattern creation.
-- [ ] 4.2 Add image selection and image-to-pattern conversion.
-- [ ] 4.3 Add resizing, color reduction, and thread selection.
-- [ ] 4.4 Provide a preview before saving.
-- [ ] 4.5 Handle unsupported images, invalid dimensions, and processing failures clearly.
+- [x] 4.1 Add blank pattern creation.
+- [x] 4.2 Add image selection and image-to-pattern conversion.
+- [x] 4.3 Add resizing, color reduction, and thread selection.
+- [x] 4.4 Provide a preview before saving.
+- [x] 4.5 Handle unsupported images, invalid dimensions, and processing failures clearly.
 - [ ] 4.6 Test representative images and reopen created patterns.
 
 ## 5. Supporting workflows

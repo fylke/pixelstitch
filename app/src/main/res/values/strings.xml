@@ -4,6 +4,43 @@
     <string name="projects_empty">No projects yet. Create one to get started.</string>
     <string name="new_project">New project</string>
     <string name="project_name">Project name</string>
+    <string name="blank_pattern">Blank pattern</string>
+    <string name="image_pattern">From image</string>
+    <string name="pattern_dimensions_help">Pattern dimensions: 1 to %1$d stitches per side.</string>
+    <string name="pattern_width">Width</string>
+    <string name="pattern_height">Height</string>
+    <string name="blank_thread_name">Blank</string>
+    <string name="select_image">Select image</string>
+    <string name="change_image">Change image</string>
+    <string name="image_selected">Image selected</string>
+    <string name="maximum_colors">Maximum colors</string>
+    <string name="select_threads">Available thread colors</string>
+    <string name="thread_selection_help">Select threads to use. The preview uses up to %1$d colors.</string>
+    <string name="preview_pattern">Generate preview</string>
+    <string name="preview_required">Generate a preview before creating the pattern.</string>
+    <string name="pattern_preview">Pattern preview</string>
+    <string name="invalid_pattern_dimensions">Enter width and height between 1 and 256 stitches.</string>
+    <string name="image_required">Select an image first.</string>
+    <string name="invalid_conversion_colors">Select at least one thread and enter a color count no greater than the number selected.</string>
+    <string name="image_processing_error">Could not read or process this image. Choose a supported image and try again.</string>
+    <string-array name="creation_thread_names">
+        <item>White</item>
+        <item>Black</item>
+        <item>Gray</item>
+        <item>Brown</item>
+        <item>Red</item>
+        <item>Orange</item>
+        <item>Yellow</item>
+        <item>Light green</item>
+        <item>Green</item>
+        <item>Teal</item>
+        <item>Blue</item>
+        <item>Navy</item>
+        <item>Purple</item>
+        <item>Pink</item>
+        <item>Beige</item>
+        <item>Tan</item>
+    </string-array>
     <string name="create">Create</string>
     <string name="cancel">Cancel</string>
     <string name="back">Back</string>

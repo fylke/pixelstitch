@@ -22,6 +22,7 @@ data class ProjectUiState(
     val loadError: Int? = null,
     val createError: Int? = null,
     val showCreate: Boolean = false,
+    val creationSession: Int = 0,
     val selectedProject: Project? = null,
     val pattern: Pattern? = null,
     val patternLoading: Boolean = false,
@@ -84,14 +85,22 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun showCreate() {
-        state = state.copy(showCreate = true, createError = null)
+        state =
+            state.copy(
+                showCreate = true,
+                createError = null,
+                creationSession = state.creationSession + 1,
+            )
     }
 
     fun dismissCreate() {
         if (!state.saving) state = state.copy(showCreate = false, createError = null)
     }
 
-    fun createProject(name: String) {
+    fun createProject(
+        name: String,
+        pattern: Pattern,
+    ) {
         if (state.saving) return
         if (name.isBlank()) {
             state = state.copy(createError = R.string.project_name_required)
@@ -100,7 +109,8 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
         state = state.copy(saving = true, createError = null)
         viewModelScope.launch {
             try {
-                val project = withContext(Dispatchers.IO) { repository.create(name) }
+                val project =
+                    withContext(Dispatchers.IO) { repository.create(name, pattern) }
                 state = state.copy(
                     projects = listOf(project) + state.projects,
                     saving = false,
@@ -109,6 +119,9 @@ class ProjectViewModel(application: Application) : AndroidViewModel(application)
                 openProject(project)
             } catch (error: SQLiteException) {
                 Log.e("ProjectViewModel", "Failed to save project", error)
+                state = state.copy(saving = false, createError = R.string.project_create_error)
+            } catch (error: IllegalArgumentException) {
+                Log.e("ProjectViewModel", "Invalid pattern for new project", error)
                 state = state.copy(saving = false, createError = R.string.project_create_error)
             }
         }

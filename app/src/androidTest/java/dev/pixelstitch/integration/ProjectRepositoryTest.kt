@@ -3,6 +3,8 @@ package dev.pixelstitch.integration
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.pixelstitch.data.PaletteColor
+import dev.pixelstitch.data.Pattern
 import dev.pixelstitch.data.Project
 import dev.pixelstitch.data.ProjectRepository
 import java.util.UUID
@@ -31,8 +33,8 @@ class ProjectRepositoryTest {
         val second: Project
         ProjectRepository(context, databaseName).use { repository ->
             assertTrue(repository.list().isEmpty())
-            first = repository.create("  First pattern  ")
-            second = repository.create("Second pattern")
+            first = repository.create("  First pattern  ", samplePattern())
+            second = repository.create("Second pattern", samplePattern())
         }
 
         assertEquals("First pattern", first.name)
@@ -46,7 +48,7 @@ class ProjectRepositoryTest {
     fun blankNamesAreRejectedWithoutSaving() {
         ProjectRepository(context, databaseName).use { repository ->
             try {
-                repository.create("  \n ")
+                repository.create("  \n ", samplePattern())
                 throw AssertionError("Expected an invalid project name to be rejected")
             } catch (_: IllegalArgumentException) {
                 assertTrue(repository.list().isEmpty())
@@ -57,7 +59,7 @@ class ProjectRepositoryTest {
     @Test
     fun progressAndPalettePersistAcrossRepositoryInstances() {
         val project = ProjectRepository(context, databaseName).use { repository ->
-            val created = repository.create("Pattern")
+            val created = repository.create("Pattern", samplePattern())
             val pattern = repository.loadPattern(created.id)
             assertEquals(24, pattern.width)
             assertEquals(24, pattern.height)
@@ -118,7 +120,7 @@ class ProjectRepositoryTest {
     @Test
     fun invalidProgressUpdateDoesNotChangeStoredProgress() {
         ProjectRepository(context, databaseName).use { repository ->
-            val project = repository.create("Pattern")
+            val project = repository.create("Pattern", samplePattern())
             repository.setCompleted(project.id, 0, true)
             try {
                 repository.setCompleted(project.id, 24 * 24, true)
@@ -134,7 +136,7 @@ class ProjectRepositoryTest {
     @Test
     fun stitchEditsAndPaletteChangesPersistAcrossRepositoryInstances() {
         val project = ProjectRepository(context, databaseName).use { repository ->
-            val created = repository.create("Editable")
+            val created = repository.create("Editable", samplePattern())
             repository.setStitches(created.id, mapOf(0 to 2, 1 to 2))
             val palette = repository.loadPattern(created.id).palette
             repository.replacePalette(
@@ -156,7 +158,7 @@ class ProjectRepositoryTest {
     @Test
     fun removingPaletteColorRemapsItsStitches() {
         ProjectRepository(context, databaseName).use { repository ->
-            val project = repository.create("Palette removal")
+            val project = repository.create("Palette removal", samplePattern())
             repository.setStitches(project.id, mapOf(0 to 2, 1 to 2))
             val pattern = repository.loadPattern(project.id)
             val replacement = pattern.palette.first { it.id != 2 }.id
@@ -170,4 +172,61 @@ class ProjectRepositoryTest {
             assertEquals(replacement, updated.stitches[1].toInt() and 0xff)
         }
     }
+
+    @Test
+    fun customPatternPersistsWithoutChangingExistingProjects() {
+        val custom =
+            Pattern(
+                2,
+                2,
+                listOf(
+                    PaletteColor(1, "Black", 0xff000000.toInt(), 'B'),
+                    PaletteColor(2, "Red", 0xffff0000.toInt(), 'C'),
+                ),
+                byteArrayOf(1, 2, 2, 1),
+                ByteArray(4),
+            )
+        val (existing, created) =
+            ProjectRepository(context, databaseName).use { repository ->
+                val old = repository.create("Existing", samplePattern())
+                val new = repository.create("Converted", custom)
+                old to new
+            }
+        ProjectRepository(context, databaseName).use { repository ->
+            val saved = repository.loadPattern(created.id)
+            assertEquals(2, saved.width)
+            assertEquals(2, saved.height)
+            assertEquals(custom.palette, saved.palette)
+            assertArrayEquals(custom.stitches, saved.stitches)
+            assertArrayEquals(custom.completed, saved.completed)
+            assertEquals(24, repository.loadPattern(existing.id).width)
+        }
+    }
+
+    @Test
+    fun invalidPatternDoesNotCreateProject() {
+        ProjectRepository(context, databaseName).use { repository ->
+            val invalid = samplePattern().copy(stitches = byteArrayOf(0))
+            try {
+                repository.create("Invalid", invalid)
+                throw AssertionError("Expected invalid pattern to be rejected")
+            } catch (_: IllegalArgumentException) {
+                assertTrue(repository.list().isEmpty())
+            }
+        }
+    }
+
+    private fun samplePattern(): Pattern =
+        Pattern(
+            width = 24,
+            height = 24,
+            palette =
+                listOf(
+                    PaletteColor(0, "Cream", 0xfff4e8cf.toInt(), 'A'),
+                    PaletteColor(1, "Teal", 0xff438b87.toInt(), 'B'),
+                    PaletteColor(2, "Coral", 0xffcf6e5f.toInt(), 'C'),
+                ),
+            stitches = ByteArray(24 * 24),
+            completed = ByteArray(24 * 24),
+        )
 }
