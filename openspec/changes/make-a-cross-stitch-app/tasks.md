@@ -1,0 +1,53 @@
+# Tasks
+
+## 1. Foundation
+
+- [x] 1.1 Set up the Kotlin/Compose Android project and Gradle wrapper.
+- [x] 1.2 Create and reopen named projects in private device storage.
+- [x] 1.3 Add a placeholder workspace and surface storage errors to the user.
+- [x] 1.4 Verify the debug build and project persistence on an emulator.
+- [x] 1.5 Keep Android backups disabled.
+
+## 2. Pattern workspace
+
+- [x] 2.1 Store the pattern grid, palette, and stitch progress with projects.
+- [x] 2.2 Render the grid with zoom and pan.
+- [x] 2.3 Mark stitches complete and highlight stitches by selected color.
+- [x] 2.4 Add palette navigation and session-scoped undo/redo.
+- [x] 2.5 Persist changes and restore them on reopen.
+- [x] 2.6 Test coordinate selection, undo/redo, persistence, and large-grid rendering.
+
+## 3. Pattern editing
+
+- [ ] 3.1 Add individual stitch editing.
+- [ ] 3.2 Add painting across multiple stitches.
+- [ ] 3.3 Add palette creation, rename, reorder, and color editing.
+- [ ] 3.4 Add symbol editing independent of the lite app restrictions.
+- [ ] 3.5 Include edits in undo/redo and scope history to the open workspace.
+- [ ] 3.6 Persist editing operations with the project.
+- [ ] 3.7 Test edits, palette changes, symbols, and undo/redo across reopen.
+
+## 4. Pattern creation
+
+- [ ] 4.1 Add blank pattern creation.
+- [ ] 4.2 Add image selection and image-to-pattern conversion.
+- [ ] 4.3 Add resizing, color reduction, and thread selection.
+- [ ] 4.4 Provide a preview before saving.
+- [ ] 4.5 Handle unsupported images, invalid dimensions, and processing failures clearly.
+- [ ] 4.6 Test representative images and reopen created patterns.
+
+## 5. Supporting workflows
+
+- [ ] 5.1 Add a fabric calculator for stitch dimensions and physical measurements.
+- [ ] 5.2 Expand project management workflows.
+- [ ] 5.3 Add image export and sharing.
+- [ ] 5.4 Add PDF export and sharing.
+- [ ] 5.5 Test calculations, exports, and sharing on supported Android versions.
+
+## 6. Testing and polish
+
+- [ ] 6.1 Exercise representative workflows on devices and emulators, including API 26.
+- [ ] 6.2 Improve accessibility for project, palette, grid, and action controls.
+- [ ] 6.3 Improve performance and behavior for larger patterns.
+- [ ] 6.4 Complete release-readiness and data-safety review.
+- [ ] 6.5 Add or document backup/export behavior without enabling app backups.
