@@ -2,6 +2,22 @@
 
 ## ADDED Requirements
 
+### Requirement: Prefer image-based pattern creation
+
+The system SHALL present image import as the primary pattern-creation workflow
+and make blank-pattern creation a secondary option.
+
+#### Scenario: Start image-based creation
+
+- **WHEN** a user starts creating a pattern
+- **THEN** the image-based workflow is selected by default
+- **AND** choosing an image is presented as the primary next action
+
+#### Scenario: Choose blank-pattern creation
+
+- **WHEN** a user explicitly chooses the secondary blank-pattern option
+- **THEN** the system allows creation of a blank pattern with explicit dimensions
+
 ### Requirement: Create blank patterns
 
 The system SHALL allow a user to create a valid blank pattern with explicit

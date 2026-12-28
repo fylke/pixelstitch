@@ -11,8 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,7 +45,13 @@ internal fun PatternCreationDialog(
     }
     AlertDialog(
         onDismissRequest = { if (!projectState.saving) dismiss() },
-        title = { Text(stringResource(R.string.new_project)) },
+        title = {
+            Text(
+                stringResource(
+                    if (state.imageMode) R.string.create_from_image else R.string.blank_pattern,
+                ),
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -88,18 +94,11 @@ private fun CreationBasics(
         singleLine = true,
         enabled = enabled,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
-            selected = !state.imageMode,
-            onClick = { model.setImageMode(false) },
-            enabled = enabled,
-            label = { Text(stringResource(R.string.blank_pattern)) },
-        )
-        FilterChip(
-            selected = state.imageMode,
-            onClick = { model.setImageMode(true) },
-            enabled = enabled,
-            label = { Text(stringResource(R.string.image_pattern)) },
+    TextButton(onClick = { model.setImageMode(!state.imageMode) }, enabled = enabled) {
+        Text(
+            stringResource(
+                if (state.imageMode) R.string.create_blank_pattern_instead else R.string.import_image_instead,
+            ),
         )
     }
     Text(stringResource(R.string.pattern_dimensions_help, MAX_PATTERN_DIMENSION))
@@ -133,7 +132,7 @@ private fun ImageCreationOptions(
     enabled: Boolean,
     selectImage: () -> Unit,
 ) {
-    TextButton(onClick = selectImage, enabled = enabled) {
+    Button(onClick = selectImage, enabled = enabled) {
         Text(stringResource(if (state.imageUri == null) R.string.select_image else R.string.change_image))
     }
     if (state.imageUri != null) Text(stringResource(R.string.image_selected))

@@ -23,7 +23,7 @@ data class PatternCreationUiState(
     val name: String = "",
     val width: String = "24",
     val height: String = "24",
-    val imageMode: Boolean = false,
+    val imageMode: Boolean = true,
     val imageUri: Uri? = null,
     val maxColors: String = "",
     val preview: Pattern? = null,

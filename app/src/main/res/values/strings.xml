@@ -3,9 +3,12 @@
     <string name="projects_title">Your projects</string>
     <string name="projects_empty">No projects yet. Create one to get started.</string>
     <string name="new_project">New project</string>
+    <string name="create_from_image">Create from image</string>
     <string name="project_name">Project name</string>
     <string name="blank_pattern">Blank pattern</string>
     <string name="image_pattern">From image</string>
+    <string name="create_blank_pattern_instead">Create a blank pattern instead</string>
+    <string name="import_image_instead">Import an image instead</string>
     <string name="pattern_dimensions_help">Pattern dimensions: 1 to %1$d stitches per side.</string>
     <string name="pattern_width">Width</string>
     <string name="pattern_height">Height</string>

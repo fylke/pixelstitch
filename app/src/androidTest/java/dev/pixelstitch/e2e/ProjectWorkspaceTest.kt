@@ -23,9 +23,10 @@ class ProjectWorkspaceTest {
     fun progressUndoRedoAndReopen() {
         val name = "Test ${System.nanoTime()}"
         compose.waitUntil(10_000) {
-            compose.onAllNodes(hasText("New project") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Create from image") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("New project").performClick()
+        compose.onNodeWithText("Create from image").performClick()
+        compose.onNodeWithText("Create a blank pattern instead").performClick()
         compose.onNodeWithText("Project name").performTextInput(name)
         compose.onNodeWithText("Create").performClick()
         waitForText("0 of 576 stitches completed")
@@ -50,9 +51,10 @@ class ProjectWorkspaceTest {
     fun blankPatternValidatesDimensionsAndReopens() {
         val name = "Blank ${System.nanoTime()}"
         compose.waitUntil(10_000) {
-            compose.onAllNodes(hasText("New project") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText("Create from image") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("New project").performClick()
+        compose.onNodeWithText("Create from image").performClick()
+        compose.onNodeWithText("Create a blank pattern instead").performClick()
         compose.onNodeWithText("Project name").performTextInput(name)
         compose.onNodeWithText("Width").performTextClearance()
         compose.onNodeWithText("Width").performTextInput("0")
@@ -68,6 +70,16 @@ class ProjectWorkspaceTest {
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText(name).performClick()
         waitForText("0 of 6 stitches completed")
+    }
+
+    @Test
+    fun imageImportIsPrimaryAndBlankCreationIsSecondary() {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("Create from image") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Create from image").performClick()
+        compose.onNodeWithText("Select image").assertExists()
+        compose.onNodeWithText("Create a blank pattern instead").assertExists()
     }
 
     private fun waitForText(text: String) {

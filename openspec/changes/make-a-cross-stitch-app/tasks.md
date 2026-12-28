@@ -35,6 +35,7 @@
 - [x] 4.4 Provide a preview before saving.
 - [x] 4.5 Handle unsupported images, invalid dimensions, and processing failures clearly.
 - [ ] 4.6 Test representative images and reopen created patterns.
+- [x] 4.7 Make image import the primary pattern-creation workflow and keep blank creation secondary.
 
 ## 5. Supporting workflows
 
@@ -51,4 +52,7 @@
 - [ ] 6.3 Improve performance and behavior for larger patterns.
 - [ ] 6.4 Complete release-readiness and data-safety review.
 - [ ] 6.5 Add or document backup/export behavior without enabling app backups.
-- [ ] 6.6 Add hand-embroidery floss catalogs only: Anchor, Madeira Mouliné, COSMO No.25, Sullivans six-strand floss, and J&P Coats/Coats & Clark cotton floss; verify current catalog availability and usable color data before including each.
+- [ ] 6.6 Add hand-embroidery floss catalogs only: Anchor (candidate chart: [ThreadLookup](https://threadlookup.com/brands/anchor/)), Madeira Mouliné, COSMO No.25, Sullivans six-strand floss, and J&P Coats/Coats & Clark cotton floss; verify current catalog availability, color accuracy, and redistribution rights before including each.
+- [ ] 6.7 Let users select one or more available floss-brand catalogs for image matching and choose the closest color from the selected catalog set.
+- [ ] 6.8 Research the main viable nearest-color metrics (RGB plus perceptual Lab methods such as CIE76, CIE94, CMC, and CIEDE2000) and palette-reduction methods (frequency-based, median cut, Wu, octree, and k-means); expose suitable options and let users compare results from the same image and settings before choosing which pattern to save.
+- [ ] 6.9 Let users pin or replace a generated palette color, then recompute the remaining palette and stitch assignments while preserving that manual choice as a constraint.

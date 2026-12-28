@@ -71,7 +71,7 @@ private fun PixelstitchScreen(model: ProjectViewModel = viewModel()) {
                     onClick = model::showCreate,
                     enabled = !state.loading && state.loadError == null,
                 ) {
-                    Text(stringResource(R.string.new_project))
+                    Text(stringResource(R.string.create_from_image))
                 }
                 OutlinedTextField(
                     value = projectSearch,
