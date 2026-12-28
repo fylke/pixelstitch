@@ -1,0 +1,11 @@
+DMC floss color palette
+
+The DMC color-code/name/RGB compilation is from MakeBead's craft-color-codes
+project, data/json/dmc-floss.json:
+https://github.com/makebead/craft-color-codes/blob/main/data/json/dmc-floss.json
+
+The dataset declares CC BY 4.0. Attribution: MakeBead, "DMC floss color
+palette", https://makebead.com/dmc-color-chart/. The listed on-screen RGB
+values are approximations and were not measured from physical skeins.
+
+License: https://creativecommons.org/licenses/by/4.0/

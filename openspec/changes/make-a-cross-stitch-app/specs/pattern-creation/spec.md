@@ -15,7 +15,8 @@ dimensions.
 
 ### Requirement: Convert images into stitch patterns
 
-The system SHALL allow a selected image to be converted into a stitch pattern.
+The system SHALL allow a selected image to be converted into a stitch pattern
+with dimensions up to 1,024 stitches per side.
 
 #### Scenario: Convert a supported image
 
@@ -25,14 +26,21 @@ The system SHALL allow a selected image to be converted into a stitch pattern.
 
 ### Requirement: Configure pattern conversion
 
-The system SHALL provide resizing, color reduction, and thread selection before
-saving a converted pattern.
+The system SHALL resize images and match them against the complete available
+DMC floss catalog before saving a converted pattern. Color reduction SHALL be
+optional and available after the full-catalog preview.
 
 #### Scenario: Change conversion settings
 
-- **WHEN** a user changes size, color count, or thread settings
+- **WHEN** a user changes size or applies an optional color limit after preview
 - **THEN** the preview reflects those settings
 - **AND** saving creates the pattern represented by the preview
+
+#### Scenario: Match the full DMC catalog
+
+- **WHEN** a user generates an image preview without setting a color limit
+- **THEN** the system matches each stitch against the complete DMC catalog
+- **AND** reports the approximate floss colors used by the preview
 
 ### Requirement: Validate conversion inputs
 

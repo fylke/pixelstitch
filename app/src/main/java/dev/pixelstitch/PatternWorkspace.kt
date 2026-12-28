@@ -2,9 +2,9 @@ package dev.pixelstitch
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -23,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -41,22 +41,27 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import dev.pixelstitch.data.Pattern
 import dev.pixelstitch.data.PaletteColor
+import dev.pixelstitch.data.Pattern
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 
 @Composable
-fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: Modifier = Modifier) {
+@Suppress("ktlint:standard:function-naming")
+fun PatternWorkspace(
+    state: ProjectUiState,
+    model: ProjectViewModel,
+    modifier: Modifier = Modifier,
+) {
     val project = state.selectedProject ?: return
     var showPaletteEditor by rememberSaveable { mutableStateOf(false) }
     var paletteEditorId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -163,7 +168,10 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
                             shape = CircleShape,
                         )
                     }
-                    TextButton(onClick = { paletteEditorId = null; showPaletteEditor = true }) {
+                    TextButton(onClick = {
+                        paletteEditorId = null
+                        showPaletteEditor = true
+                    }) {
                         Text(stringResource(R.string.add_palette_color))
                     }
                 }
@@ -174,7 +182,10 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
                 ) {
                     Text(stringResource(R.string.edit_palette))
                     pattern.palette.forEach { color ->
-                        TextButton(onClick = { paletteEditorId = color.id; showPaletteEditor = true }) {
+                        TextButton(onClick = {
+                            paletteEditorId = color.id
+                            showPaletteEditor = true
+                        }) {
                             Text("${color.symbol} ${color.name}")
                         }
                     }
@@ -240,6 +251,7 @@ fun PatternWorkspace(state: ProjectUiState, model: ProjectViewModel, modifier: M
 }
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 private fun FabricCalculatorDialog(
     pattern: Pattern,
     onDismiss: () -> Unit,
@@ -258,14 +270,22 @@ private fun FabricCalculatorDialog(
                 Text(stringResource(R.string.fabric_calculator_dimensions, pattern.width, pattern.height))
                 OutlinedTextField(
                     value = count,
-                    onValueChange = { count = it; invalid = false; result = null },
+                    onValueChange = {
+                        count = it
+                        invalid = false
+                        result = null
+                    },
                     label = { Text(stringResource(R.string.fabric_count)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 OutlinedTextField(
                     value = seam,
-                    onValueChange = { seam = it; invalid = false; result = null },
+                    onValueChange = {
+                        seam = it
+                        invalid = false
+                        result = null
+                    },
                     label = { Text(stringResource(R.string.seam_allowance)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -273,23 +293,30 @@ private fun FabricCalculatorDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = unit == FabricUnit.INCHES.name,
-                        onClick = { unit = FabricUnit.INCHES.name; result = null },
+                        onClick = {
+                            unit = FabricUnit.INCHES.name
+                            result = null
+                        },
                         label = { Text(stringResource(R.string.inches)) },
                     )
                     FilterChip(
                         selected = unit == FabricUnit.CENTIMETERS.name,
-                        onClick = { unit = FabricUnit.CENTIMETERS.name; result = null },
+                        onClick = {
+                            unit = FabricUnit.CENTIMETERS.name
+                            result = null
+                        },
                         label = { Text(stringResource(R.string.centimeters)) },
                     )
                 }
                 result?.let {
                     val width = "%.2f".format(it.width)
                     val height = "%.2f".format(it.height)
-                    val unitName = if (it.unit == FabricUnit.INCHES) {
-                        stringResource(R.string.inches)
-                    } else {
-                        stringResource(R.string.centimeters)
-                    }
+                    val unitName =
+                        if (it.unit == FabricUnit.INCHES) {
+                            stringResource(R.string.inches)
+                        } else {
+                            stringResource(R.string.centimeters)
+                        }
                     Text(stringResource(R.string.fabric_result, width, height, unitName))
                 }
                 if (invalid) {
@@ -305,13 +332,14 @@ private fun FabricCalculatorDialog(
                     invalid = true
                 } else {
                     try {
-                        result = calculateFabricSize(
-                            pattern.width,
-                            pattern.height,
-                            fabricCount,
-                            allowance,
-                            FabricUnit.valueOf(unit),
-                        )
+                        result =
+                            calculateFabricSize(
+                                pattern.width,
+                                pattern.height,
+                                fabricCount,
+                                allowance,
+                                FabricUnit.valueOf(unit),
+                            )
                         invalid = false
                     } catch (_: IllegalArgumentException) {
                         invalid = true
@@ -326,6 +354,7 @@ private fun FabricCalculatorDialog(
 }
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 private fun StitchCoordinates(
     pattern: Pattern,
     enabled: Boolean,
@@ -339,7 +368,10 @@ private fun StitchCoordinates(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = column,
-            onValueChange = { column = it; invalid = false },
+            onValueChange = {
+                column = it
+                invalid = false
+            },
             label = { Text(stringResource(R.string.stitch_column)) },
             modifier = Modifier.weight(1f),
             singleLine = true,
@@ -348,7 +380,10 @@ private fun StitchCoordinates(
         )
         OutlinedTextField(
             value = row,
-            onValueChange = { row = it; invalid = false },
+            onValueChange = {
+                row = it
+                invalid = false
+            },
             label = { Text(stringResource(R.string.stitch_row)) },
             modifier = Modifier.weight(1f),
             singleLine = true,
@@ -375,11 +410,12 @@ private fun StitchCoordinates(
 }
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 private fun PaletteEditorDialog(
     color: PaletteColor?,
     paletteSize: Int,
     onDismiss: () -> Unit,
-    onSave: (String, Int, Char) -> Unit,
+    onSave: (String, Int, String) -> Unit,
     onMove: (Int) -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -387,7 +423,7 @@ private fun PaletteEditorDialog(
     var hex by rememberSaveable(color?.id) {
         mutableStateOf(color?.let { String.format("#%06X", it.argb and 0xffffff) } ?: "#000000")
     }
-    var symbol by rememberSaveable(color?.id) { mutableStateOf(color?.symbol?.toString() ?: "") }
+    var symbol by rememberSaveable(color?.id) { mutableStateOf(color?.symbol ?: "") }
     var invalid by rememberSaveable(color?.id) { mutableStateOf(false) }
 
     AlertDialog(
@@ -397,19 +433,30 @@ private fun PaletteEditorDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it; invalid = false },
+                    onValueChange = {
+                        name = it
+                        invalid = false
+                    },
                     label = { Text(stringResource(R.string.palette_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = hex,
-                    onValueChange = { hex = it; invalid = false },
+                    onValueChange = {
+                        hex = it
+                        invalid = false
+                    },
                     label = { Text(stringResource(R.string.palette_color)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = symbol,
-                    onValueChange = { if (it.length <= 1) { symbol = it; invalid = false } },
+                    onValueChange = {
+                        if (it.length <= 6) {
+                            symbol = it
+                            invalid = false
+                        }
+                    },
                     label = { Text(stringResource(R.string.palette_symbol)) },
                     singleLine = true,
                 )
@@ -430,16 +477,17 @@ private fun PaletteEditorDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val argb = try {
-                    android.graphics.Color.parseColor(hex.trim())
-                } catch (_: IllegalArgumentException) {
-                    null
-                }
-                val symbolChar = symbol.trim().firstOrNull()
-                if (name.isBlank() || argb == null || symbolChar == null) {
+                val argb =
+                    try {
+                        android.graphics.Color.parseColor(hex.trim())
+                    } catch (_: IllegalArgumentException) {
+                        null
+                    }
+                val symbolValue = symbol.trim()
+                if (name.isBlank() || argb == null || symbolValue.isBlank()) {
                     invalid = true
                 } else {
-                    onSave(name.trim(), argb, symbolChar)
+                    onSave(name.trim(), argb, symbolValue)
                 }
             }) { Text(stringResource(R.string.save)) }
         },
@@ -450,6 +498,7 @@ private fun PaletteEditorDialog(
 }
 
 @Composable
+@Suppress("ktlint:standard:function-naming")
 internal fun PatternGrid(
     pattern: Pattern,
     selectedColor: Int?,
@@ -464,31 +513,43 @@ internal fun PatternGrid(
     var panY by rememberSaveable(pattern.width, pattern.height) { mutableFloatStateOf(0f) }
     val description = stringResource(R.string.pattern_canvas)
     val colors = remember(pattern.palette) { pattern.palette.associate { it.id to Color(it.argb) } }
-    val overview = remember(pattern.stitches, pattern.completed, pattern.palette, selectedColor) {
-        val overviewColors = pattern.palette.associate { color ->
-            val base = Color(color.argb)
-            val faded = Color(
-                red = base.red * 0.3f + 0.7f,
-                green = base.green * 0.3f + 0.7f,
-                blue = base.blue * 0.3f + 0.7f,
-            )
-            color.id to if (selectedColor != null && color.id != selectedColor) {
-                android.graphics.Color.rgb(
-                    (faded.red * 255).toInt(), (faded.green * 255).toInt(), (faded.blue * 255).toInt(),
-                )
-            } else {
-                color.argb
-            }
+    val overview =
+        remember(pattern.stitches, pattern.completed, pattern.palette, selectedColor) {
+            val overviewColors =
+                pattern.palette.associate { color ->
+                    val base = Color(color.argb)
+                    val faded =
+                        Color(
+                            red = base.red * 0.3f + 0.7f,
+                            green = base.green * 0.3f + 0.7f,
+                            blue = base.blue * 0.3f + 0.7f,
+                        )
+                    color.id to
+                        if (selectedColor != null && color.id != selectedColor) {
+                            android.graphics.Color.rgb(
+                                (faded.red * 255).toInt(),
+                                (faded.green * 255).toInt(),
+                                (faded.blue * 255).toInt(),
+                            )
+                        } else {
+                            color.argb
+                        }
+                }
+            val pixels =
+                IntArray(pattern.stitches.size) { index ->
+                    val id = pattern.stitches[index].toInt() and 0xffff
+                    if (pattern.completed[index] != 0.toByte()) {
+                        android.graphics.Color.BLACK
+                    } else {
+                        overviewColors.getValue(id)
+                    }
+                }
+            Bitmap.createBitmap(pixels, pattern.width, pattern.height, Bitmap.Config.ARGB_8888).asImageBitmap()
         }
-        val pixels = IntArray(pattern.stitches.size) { index ->
-            val id = pattern.stitches[index].toInt() and 0xff
-            if (pattern.completed[index] != 0.toByte()) android.graphics.Color.BLACK
-            else overviewColors.getValue(id)
-        }
-        Bitmap.createBitmap(pixels, pattern.width, pattern.height, Bitmap.Config.ARGB_8888).asImageBitmap()
-    }
     Canvas(
-        modifier.clipToBounds().semantics { contentDescription = description }
+        modifier
+            .clipToBounds()
+            .semantics { contentDescription = description }
             .pointerInput(pattern.width, pattern.height) {
                 detectTransformGestures { _, pan, gestureZoom, _ ->
                     zoom = (zoom * gestureZoom).coerceIn(1f, 20f)
@@ -496,8 +557,7 @@ internal fun PatternGrid(
                     panX = clamped.x
                     panY = clamped.y
                 }
-            }
-            .pointerInput(pattern.width, pattern.height, enabled, editMode) {
+            }.pointerInput(pattern.width, pattern.height, enabled, editMode) {
                 detectTapGestures { tap ->
                     if (enabled) {
                         val index = stitchIndex(size, pattern.width, pattern.height, zoom, Offset(panX, panY), tap)
@@ -506,8 +566,7 @@ internal fun PatternGrid(
                         }
                     }
                 }
-            }
-            .pointerInput(pattern.width, pattern.height, enabled, editMode) {
+            }.pointerInput(pattern.width, pattern.height, enabled, editMode) {
                 if (!editMode) return@pointerInput
                 val visited = mutableSetOf<Int>()
                 detectDragGestures(
@@ -532,7 +591,7 @@ internal fun PatternGrid(
                         if (enabled && visited.isNotEmpty()) onStitchPaint(visited.toList())
                     },
                 )
-            }
+            },
     ) {
         if (size.width <= 0f || size.height <= 0f) return@Canvas
         val grid = geometry(IntSize(size.width.toInt(), size.height.toInt()), pattern.width, pattern.height, zoom, Offset(panX, panY))
@@ -545,10 +604,11 @@ internal fun PatternGrid(
                 drawImage(
                     overview,
                     dstOffset = IntOffset(grid.origin.x.toInt(), grid.origin.y.toInt()),
-                    dstSize = IntSize(
-                        max(1, (grid.cell * pattern.width).toInt()),
-                        max(1, (grid.cell * pattern.height).toInt()),
-                    ),
+                    dstSize =
+                        IntSize(
+                            max(1, (grid.cell * pattern.width).toInt()),
+                            max(1, (grid.cell * pattern.height).toInt()),
+                        ),
                     filterQuality = FilterQuality.None,
                 )
                 return@clipRect
@@ -556,20 +616,34 @@ internal fun PatternGrid(
             for (y in startY until endY) {
                 for (x in startX until endX) {
                     val index = y * pattern.width + x
-                    val colorId = pattern.stitches[index].toInt() and 0xff
+                    val colorId = pattern.stitches[index].toInt() and 0xffff
                     val topLeft = grid.origin + Offset(x * grid.cell, y * grid.cell)
                     drawRect(colors.getValue(colorId), topLeft, Size(grid.cell, grid.cell))
                     if (selectedColor != null && selectedColor != colorId) {
                         drawRect(Color.White.copy(alpha = 0.7f), topLeft, Size(grid.cell, grid.cell))
                     }
                     if (pattern.completed[index] != 0.toByte()) {
-                        drawLine(Color.Black, topLeft + Offset(grid.cell * 0.2f, grid.cell * 0.2f),
-                            topLeft + Offset(grid.cell * 0.8f, grid.cell * 0.8f), max(1f, grid.cell * 0.08f))
-                        drawLine(Color.Black, topLeft + Offset(grid.cell * 0.8f, grid.cell * 0.2f),
-                            topLeft + Offset(grid.cell * 0.2f, grid.cell * 0.8f), max(1f, grid.cell * 0.08f))
+                        drawLine(
+                            Color.Black,
+                            topLeft + Offset(grid.cell * 0.2f, grid.cell * 0.2f),
+                            topLeft + Offset(grid.cell * 0.8f, grid.cell * 0.8f),
+                            max(1f, grid.cell * 0.08f),
+                        )
+                        drawLine(
+                            Color.Black,
+                            topLeft + Offset(grid.cell * 0.8f, grid.cell * 0.2f),
+                            topLeft + Offset(grid.cell * 0.2f, grid.cell * 0.8f),
+                            max(1f, grid.cell * 0.08f),
+                        )
                     }
-                    drawRect(Color.DarkGray, topLeft, Size(grid.cell, grid.cell),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f))
+                    drawRect(
+                        Color.DarkGray,
+                        topLeft,
+                        Size(grid.cell, grid.cell),
+                        style =
+                            androidx.compose.ui.graphics.drawscope
+                                .Stroke(width = 1f),
+                    )
                 }
             }
         }

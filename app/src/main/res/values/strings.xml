@@ -13,34 +13,17 @@
     <string name="select_image">Select image</string>
     <string name="change_image">Change image</string>
     <string name="image_selected">Image selected</string>
-    <string name="maximum_colors">Maximum colors</string>
-    <string name="select_threads">Available thread colors</string>
-    <string name="thread_selection_help">Select threads to use. The preview uses up to %1$d colors.</string>
+    <string name="maximum_colors_optional">Maximum colors (optional)</string>
+    <string name="dmc_matching_help">%1$d DMC floss colors are matched automatically. Displayed floss colors are approximate.</string>
+    <string name="pattern_preview_colors">Preview uses %1$d matched DMC shades.</string>
+    <string name="apply_color_limit">Apply color limit</string>
     <string name="preview_pattern">Generate preview</string>
     <string name="preview_required">Generate a preview before creating the pattern.</string>
     <string name="pattern_preview">Pattern preview</string>
-    <string name="invalid_pattern_dimensions">Enter width and height between 1 and 256 stitches.</string>
+    <string name="invalid_pattern_dimensions">Enter width and height between 1 and 1,024 stitches.</string>
     <string name="image_required">Select an image first.</string>
-    <string name="invalid_conversion_colors">Select at least one thread and enter a color count no greater than the number selected.</string>
+    <string name="invalid_conversion_colors">Enter a positive color limit no greater than the DMC catalog size, or leave it blank to use all matched colors.</string>
     <string name="image_processing_error">Could not read or process this image. Choose a supported image and try again.</string>
-    <string-array name="creation_thread_names">
-        <item>White</item>
-        <item>Black</item>
-        <item>Gray</item>
-        <item>Brown</item>
-        <item>Red</item>
-        <item>Orange</item>
-        <item>Yellow</item>
-        <item>Light green</item>
-        <item>Green</item>
-        <item>Teal</item>
-        <item>Blue</item>
-        <item>Navy</item>
-        <item>Purple</item>
-        <item>Pink</item>
-        <item>Beige</item>
-        <item>Tan</item>
-    </string-array>
     <string name="create">Create</string>
     <string name="cancel">Cancel</string>
     <string name="back">Back</string>
@@ -62,12 +45,12 @@
     <string name="edit_palette_color">Edit palette color</string>
     <string name="palette_name">Color name</string>
     <string name="palette_color">Hex color</string>
-    <string name="palette_symbol">Symbol</string>
+    <string name="palette_symbol">Symbol or floss code</string>
     <string name="move_palette_up">Move up</string>
     <string name="move_palette_down">Move down</string>
     <string name="remove_palette_color">Remove</string>
     <string name="save">Save</string>
-    <string name="invalid_palette">Enter a name, valid hex color, and single symbol.</string>
+    <string name="invalid_palette">Enter a name, valid hex color, and non-empty symbol or code.</string>
     <string name="pattern_canvas">Pattern grid. Use the controls below to select a stitch.</string>
     <string name="stitch_column">Column</string>
     <string name="stitch_row">Row</string>

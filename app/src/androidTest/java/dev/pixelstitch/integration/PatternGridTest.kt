@@ -6,10 +6,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
 import dev.pixelstitch.PatternGrid
 import dev.pixelstitch.data.PaletteColor
@@ -78,9 +78,12 @@ class PatternGridTest {
         compose.setContent {
             PatternGrid(pattern, null, true, {}, Modifier.size(200.dp))
         }
-        val pixels = compose.onNodeWithContentDescription(
-            "Pattern grid. Use the controls below to select a stitch.",
-        ).captureToImage().toPixelMap()
+        val pixels =
+            compose
+                .onNodeWithContentDescription(
+                    "Pattern grid. Use the controls below to select a stitch.",
+                ).captureToImage()
+                .toPixelMap()
         assertEquals(Color.Black, pixels[pixels.width / 2, pixels.height / 2])
         assertEquals(Color.Red, pixels[pixels.width / 4, pixels.height / 4])
     }
@@ -92,19 +95,24 @@ class PatternGridTest {
         compose.setContent {
             PatternGrid(pattern, 1, true, {}, Modifier.size(200.dp))
         }
-        val pixels = compose.onNodeWithContentDescription(
-            "Pattern grid. Use the controls below to select a stitch.",
-        ).captureToImage().toPixelMap()
+        val pixels =
+            compose
+                .onNodeWithContentDescription(
+                    "Pattern grid. Use the controls below to select a stitch.",
+                ).captureToImage()
+                .toPixelMap()
         val highlighted = pixels[pixels.width / 8, pixels.height / 8]
         val faded = pixels[pixels.width * 3 / 8, pixels.height / 8]
         assertEquals(Color.Blue, highlighted)
         assertTrue(faded.red > 0.9f && faded.green > 0.6f && faded.blue > 0.6f)
     }
 
-    private fun pattern(size: Int): Pattern = Pattern(
-        size, size,
-        listOf(PaletteColor(0, "Red", android.graphics.Color.RED), PaletteColor(1, "Blue", android.graphics.Color.BLUE)),
-        ByteArray(size * size),
-        ByteArray(size * size),
-    )
+    private fun pattern(size: Int): Pattern =
+        Pattern(
+            size,
+            size,
+            listOf(PaletteColor(0, "Red", android.graphics.Color.RED), PaletteColor(1, "Blue", android.graphics.Color.BLUE)),
+            ShortArray(size * size),
+            ByteArray(size * size),
+        )
 }

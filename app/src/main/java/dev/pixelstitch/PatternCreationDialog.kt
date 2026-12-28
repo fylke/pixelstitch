@@ -2,14 +2,11 @@ package dev.pixelstitch
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,12 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.pixelstitch.data.MAX_CONVERSION_COLORS
 import dev.pixelstitch.data.MAX_PATTERN_DIMENSION
 
 @Composable
@@ -142,21 +137,24 @@ private fun ImageCreationOptions(
         Text(stringResource(if (state.imageUri == null) R.string.select_image else R.string.change_image))
     }
     if (state.imageUri != null) Text(stringResource(R.string.image_selected))
-    OutlinedTextField(
-        value = state.maxColors,
-        onValueChange = model::setMaxColors,
-        label = { Text(stringResource(R.string.maximum_colors)) },
-        singleLine = true,
-        enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-    ThreadSelection(state, model, enabled)
+    Text(stringResource(R.string.dmc_matching_help, model.threads.size))
     TextButton(onClick = model::generatePreview, enabled = enabled && !state.processing) {
         Text(stringResource(R.string.preview_pattern))
     }
     if (state.processing) CircularProgressIndicator()
     state.preview?.let { pattern ->
-        Text(stringResource(R.string.pattern_preview))
+        Text(stringResource(R.string.pattern_preview_colors, pattern.palette.size))
+        OutlinedTextField(
+            value = state.maxColors,
+            onValueChange = model::setMaxColors,
+            label = { Text(stringResource(R.string.maximum_colors_optional)) },
+            singleLine = true,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        TextButton(onClick = model::generatePreview, enabled = enabled && !state.processing) {
+            Text(stringResource(R.string.apply_color_limit))
+        }
         PatternGrid(
             pattern = pattern,
             selectedColor = null,
@@ -164,31 +162,9 @@ private fun ImageCreationOptions(
             onStitchClick = {},
             modifier = Modifier.fillMaxWidth().height(180.dp),
         )
-        Text(pattern.palette.joinToString { it.name }, style = MaterialTheme.typography.bodySmall)
+        Text(
+            pattern.palette.joinToString { "${it.symbol} ${it.name}" },
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
-}
-
-@Composable
-@Suppress("ktlint:standard:function-naming")
-private fun ThreadSelection(
-    state: PatternCreationUiState,
-    model: PatternCreationViewModel,
-    enabled: Boolean,
-) {
-    Text(stringResource(R.string.select_threads))
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        model.threads.forEach { thread ->
-            FilterChip(
-                selected = thread.id in state.selectedIds,
-                onClick = { model.toggleThread(thread.id) },
-                enabled = enabled,
-                leadingIcon = { Canvas(Modifier.size(16.dp)) { drawCircle(Color(thread.argb)) } },
-                label = { Text(thread.name) },
-            )
-        }
-    }
-    Text(stringResource(R.string.thread_selection_help, MAX_CONVERSION_COLORS))
 }

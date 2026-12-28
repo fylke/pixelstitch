@@ -9,6 +9,7 @@ import dev.pixelstitch.ImageConversionRequest
 import dev.pixelstitch.createImagePattern
 import dev.pixelstitch.data.PaletteColor
 import dev.pixelstitch.data.ProjectRepository
+import dev.pixelstitch.data.loadDmcThreads
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -26,9 +27,9 @@ class PatternCreationTest {
     private val databaseName = "creation-${UUID.randomUUID()}.db"
     private val threads =
         listOf(
-            PaletteColor(0, "White", 0xffffffff.toInt(), 'A'),
-            PaletteColor(1, "Black", 0xff000000.toInt(), 'B'),
-            PaletteColor(2, "Red", 0xffff0000.toInt(), 'C'),
+            PaletteColor(0, "White", 0xffffffff.toInt(), "A"),
+            PaletteColor(1, "Black", 0xff000000.toInt(), "B"),
+            PaletteColor(2, "Red", 0xffff0000.toInt(), "C"),
         )
 
     @After
@@ -37,10 +38,17 @@ class PatternCreationTest {
     }
 
     @Test
+    fun dmcCatalogContainsUniqueCodesAcrossTheCompletePalette() {
+        val catalog = loadDmcThreads(context)
+        assertEquals(489, catalog.size)
+        assertEquals(489, catalog.map { it.symbol }.distinct().size)
+    }
+
+    @Test
     fun pngConversionPersistsThePreviewExactly() {
         withImage(Bitmap.CompressFormat.PNG, intArrayOf(0xffff0000.toInt(), 0xff000000.toInt())) { uri ->
             val preview = createImagePattern(context, uri, ImageConversionRequest(2, 1, threads, 2))
-            assertArrayEquals(byteArrayOf(2, 1), preview.stitches)
+            assertArrayEquals(shortArrayOf(2, 1), preview.stitches)
             val project =
                 ProjectRepository(context, databaseName).use { repository ->
                     repository.create("Image pattern", preview)
@@ -68,6 +76,32 @@ class PatternCreationTest {
     }
 
     @Test
+    fun converts320By200BitmapToSamePatternDimensions() {
+        val file = File.createTempFile("large-creation-image-", ".png", context.cacheDir)
+        val bitmap = Bitmap.createBitmap(320, 200, Bitmap.Config.ARGB_8888)
+        try {
+            for (y in 0 until bitmap.height) {
+                for (x in 0 until bitmap.width) {
+                    bitmap.setPixel(x, y, if (x < 160) 0xffff0000.toInt() else 0xff000000.toInt())
+                }
+            }
+            file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            val pattern =
+                createImagePattern(
+                    context,
+                    Uri.fromFile(file),
+                    ImageConversionRequest(320, 200, threads, null),
+                )
+            assertEquals(320, pattern.width)
+            assertEquals(200, pattern.height)
+            assertEquals(64_000, pattern.stitches.size)
+        } finally {
+            bitmap.recycle()
+            file.delete()
+        }
+    }
+
+    @Test
     fun jpegOrientationIsAppliedBeforeConversion() {
         val file = File.createTempFile("oriented-image-", ".jpg", context.cacheDir)
         val bitmap =
@@ -85,7 +119,7 @@ class PatternCreationTest {
                 saveAttributes()
             }
             val preview = createImagePattern(context, Uri.fromFile(file), ImageConversionRequest(1, 2, threads, 2))
-            assertArrayEquals(byteArrayOf(2, 1), preview.stitches)
+            assertArrayEquals(shortArrayOf(2, 1), preview.stitches)
         } finally {
             bitmap.recycle()
             file.delete()

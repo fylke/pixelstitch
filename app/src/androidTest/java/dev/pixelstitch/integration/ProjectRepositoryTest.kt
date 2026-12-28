@@ -7,15 +7,15 @@ import dev.pixelstitch.data.PaletteColor
 import dev.pixelstitch.data.Pattern
 import dev.pixelstitch.data.Project
 import dev.pixelstitch.data.ProjectRepository
-import java.util.UUID
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class ProjectRepositoryTest {
@@ -78,16 +78,17 @@ class ProjectRepositoryTest {
 
     @Test
     fun progressAndPalettePersistAcrossRepositoryInstances() {
-        val project = ProjectRepository(context, databaseName).use { repository ->
-            val created = repository.create("Pattern", samplePattern())
-            val pattern = repository.loadPattern(created.id)
-            assertEquals(24, pattern.width)
-            assertEquals(24, pattern.height)
-            assertEquals(3, pattern.palette.size)
-            assertEquals(0, pattern.completed[25].toInt())
-            repository.setCompleted(created.id, 25, true)
-            created
-        }
+        val project =
+            ProjectRepository(context, databaseName).use { repository ->
+                val created = repository.create("Pattern", samplePattern())
+                val pattern = repository.loadPattern(created.id)
+                assertEquals(24, pattern.width)
+                assertEquals(24, pattern.height)
+                assertEquals(3, pattern.palette.size)
+                assertEquals(0, pattern.completed[25].toInt())
+                repository.setCompleted(created.id, 25, true)
+                created
+            }
         ProjectRepository(context, databaseName).use { repository ->
             val pattern = repository.loadPattern(project.id)
             assertEquals(1, pattern.completed[25].toInt())
@@ -121,9 +122,31 @@ class ProjectRepositoryTest {
         val file = context.getDatabasePath(databaseName)
         file.parentFile?.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
-            db.execSQL("CREATE TABLE projects (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL)")
-            db.execSQL("CREATE TABLE patterns (project_id TEXT NOT NULL PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, width INTEGER NOT NULL, height INTEGER NOT NULL, stitches BLOB NOT NULL, completed BLOB NOT NULL)")
-            db.execSQL("CREATE TABLE palette (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, color_id INTEGER NOT NULL, name TEXT NOT NULL, argb INTEGER NOT NULL, PRIMARY KEY (project_id, color_id))")
+            db.execSQL(
+                """
+                CREATE TABLE projects (
+                    id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                CREATE TABLE patterns (
+                    project_id TEXT NOT NULL PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+                    width INTEGER NOT NULL, height INTEGER NOT NULL,
+                    stitches BLOB NOT NULL, completed BLOB NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                CREATE TABLE palette (
+                    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                    color_id INTEGER NOT NULL, name TEXT NOT NULL, argb INTEGER NOT NULL,
+                    PRIMARY KEY (project_id, color_id)
+                )
+                """.trimIndent(),
+            )
             db.execSQL("INSERT INTO projects VALUES ('symbol-id', 'Symbol project', 456)")
             db.execSQL("INSERT INTO patterns VALUES ('symbol-id', 1, 1, X'01', X'00')")
             db.execSQL("INSERT INTO palette VALUES ('symbol-id', 1, 'Teal', -12345678)")
@@ -132,8 +155,65 @@ class ProjectRepositoryTest {
         ProjectRepository(context, databaseName).use { repository ->
             val pattern = repository.loadPattern("symbol-id")
             assertEquals(1, pattern.width)
-            assertEquals('B', pattern.palette.single().symbol)
-            assertEquals(1, pattern.stitches[0].toInt() and 0xff)
+            assertEquals("B", pattern.palette.single().symbol)
+            assertEquals(1, pattern.stitches[0].toInt() and 0xffff)
+        }
+    }
+
+    @Test
+    fun migratesByteStitchesAndPersistsPaletteIdsAbove255() {
+        val file = context.getDatabasePath(databaseName)
+        file.parentFile?.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL(
+                """
+                CREATE TABLE projects (
+                    id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                CREATE TABLE patterns (
+                    project_id TEXT NOT NULL PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+                    width INTEGER NOT NULL, height INTEGER NOT NULL,
+                    stitches BLOB NOT NULL, completed BLOB NOT NULL
+                )
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
+                CREATE TABLE palette (
+                    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                    color_id INTEGER NOT NULL, name TEXT NOT NULL, argb INTEGER NOT NULL,
+                    symbol TEXT NOT NULL DEFAULT '?',
+                    PRIMARY KEY (project_id, color_id)
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("INSERT INTO projects VALUES ('legacy-wide', 'Legacy wide palette', 789)")
+            db.execSQL("INSERT INTO patterns VALUES ('legacy-wide', 2, 1, X'00FF', X'0000')")
+            db.execSQL("INSERT INTO palette VALUES ('legacy-wide', 0, 'White', -1, 'W')")
+            db.execSQL("INSERT INTO palette VALUES ('legacy-wide', 255, 'Black', -16777216, 'B')")
+            db.version = 3
+        }
+        val newProject =
+            ProjectRepository(context, databaseName).use { repository ->
+                val migrated = repository.loadPattern("legacy-wide")
+                assertArrayEquals(shortArrayOf(0, 255), migrated.stitches)
+
+                val widePalette =
+                    listOf(
+                        PaletteColor(0, "White", -1, "W"),
+                        PaletteColor(300, "DMC shade", 0xff123456.toInt(), "300"),
+                    )
+                repository.create(
+                    "Wide palette",
+                    Pattern(2, 1, widePalette, shortArrayOf(300, 0), ByteArray(2)),
+                )
+            }
+        ProjectRepository(context, databaseName).use { repository ->
+            assertArrayEquals(shortArrayOf(300, 0), repository.loadPattern(newProject.id).stitches)
         }
     }
 
@@ -155,23 +235,24 @@ class ProjectRepositoryTest {
 
     @Test
     fun stitchEditsAndPaletteChangesPersistAcrossRepositoryInstances() {
-        val project = ProjectRepository(context, databaseName).use { repository ->
-            val created = repository.create("Editable", samplePattern())
-            repository.setStitches(created.id, mapOf(0 to 2, 1 to 2))
-            val palette = repository.loadPattern(created.id).palette
-            repository.replacePalette(
-                created.id,
-                palette.map { if (it.id == 2) it.copy(name = "Warm coral", symbol = 'R') else it },
-            )
-            created
-        }
+        val project =
+            ProjectRepository(context, databaseName).use { repository ->
+                val created = repository.create("Editable", samplePattern())
+                repository.setStitches(created.id, mapOf(0 to 2, 1 to 2))
+                val palette = repository.loadPattern(created.id).palette
+                repository.replacePalette(
+                    created.id,
+                    palette.map { if (it.id == 2) it.copy(name = "Warm coral", symbol = "R") else it },
+                )
+                created
+            }
         ProjectRepository(context, databaseName).use { repository ->
             val pattern = repository.loadPattern(project.id)
-            assertEquals(2, pattern.stitches[0].toInt() and 0xff)
-            assertEquals(2, pattern.stitches[1].toInt() and 0xff)
+            assertEquals(2, pattern.stitches[0].toInt() and 0xffff)
+            assertEquals(2, pattern.stitches[1].toInt() and 0xffff)
             val coral = pattern.palette.single { it.id == 2 }
             assertEquals("Warm coral", coral.name)
-            assertEquals('R', coral.symbol)
+            assertEquals("R", coral.symbol)
         }
     }
 
@@ -188,8 +269,8 @@ class ProjectRepositoryTest {
                 mapOf(2 to replacement),
             )
             val updated = repository.loadPattern(project.id)
-            assertEquals(replacement, updated.stitches[0].toInt() and 0xff)
-            assertEquals(replacement, updated.stitches[1].toInt() and 0xff)
+            assertEquals(replacement, updated.stitches[0].toInt() and 0xffff)
+            assertEquals(replacement, updated.stitches[1].toInt() and 0xffff)
         }
     }
 
@@ -200,10 +281,10 @@ class ProjectRepositoryTest {
                 2,
                 2,
                 listOf(
-                    PaletteColor(1, "Black", 0xff000000.toInt(), 'B'),
-                    PaletteColor(2, "Red", 0xffff0000.toInt(), 'C'),
+                    PaletteColor(1, "Black", 0xff000000.toInt(), "B"),
+                    PaletteColor(2, "Red", 0xffff0000.toInt(), "C"),
                 ),
-                byteArrayOf(1, 2, 2, 1),
+                shortArrayOf(1, 2, 2, 1),
                 ByteArray(4),
             )
         val (existing, created) =
@@ -226,7 +307,7 @@ class ProjectRepositoryTest {
     @Test
     fun invalidPatternDoesNotCreateProject() {
         ProjectRepository(context, databaseName).use { repository ->
-            val invalid = samplePattern().copy(stitches = byteArrayOf(0))
+            val invalid = samplePattern().copy(stitches = shortArrayOf(0))
             try {
                 repository.create("Invalid", invalid)
                 throw AssertionError("Expected invalid pattern to be rejected")
@@ -242,11 +323,11 @@ class ProjectRepositoryTest {
             height = 24,
             palette =
                 listOf(
-                    PaletteColor(0, "Cream", 0xfff4e8cf.toInt(), 'A'),
-                    PaletteColor(1, "Teal", 0xff438b87.toInt(), 'B'),
-                    PaletteColor(2, "Coral", 0xffcf6e5f.toInt(), 'C'),
+                    PaletteColor(0, "Cream", 0xfff4e8cf.toInt(), "A"),
+                    PaletteColor(1, "Teal", 0xff438b87.toInt(), "B"),
+                    PaletteColor(2, "Coral", 0xffcf6e5f.toInt(), "C"),
                 ),
-            stitches = ByteArray(24 * 24),
+            stitches = ShortArray(24 * 24),
             completed = ByteArray(24 * 24),
         )
 }

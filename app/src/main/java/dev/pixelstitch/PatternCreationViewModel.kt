@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import dev.pixelstitch.data.PaletteColor
 import dev.pixelstitch.data.Pattern
 import dev.pixelstitch.data.blankPattern
+import dev.pixelstitch.data.loadDmcThreads
 import dev.pixelstitch.data.requireValidDimensions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,35 +19,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-@Suppress("MagicNumber")
-private val threadColors =
-    listOf(
-        0xfff5f5f5,
-        0xff222222,
-        0xff888888,
-        0xff8b4513,
-        0xffd83b3b,
-        0xffee8b2c,
-        0xffffdc45,
-        0xff709b45,
-        0xff287248,
-        0xff249b9b,
-        0xff4779c7,
-        0xff263c80,
-        0xff8d62b3,
-        0xffe98eb0,
-        0xffdfc5a1,
-        0xffb49b72,
-    )
-
 data class PatternCreationUiState(
     val name: String = "",
     val width: String = "24",
     val height: String = "24",
     val imageMode: Boolean = false,
     val imageUri: Uri? = null,
-    val maxColors: String = "8",
-    val selectedIds: Set<Int> = emptySet(),
+    val maxColors: String = "",
     val preview: Pattern? = null,
     val processing: Boolean = false,
     val error: Int? = null,
@@ -57,11 +36,7 @@ class PatternCreationViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
     private val context = application.applicationContext
-    private val names = context.resources.getStringArray(R.array.creation_thread_names)
-    val threads =
-        threadColors.mapIndexed { index, color ->
-            PaletteColor(index, names[index], color.toInt(), 'A' + index)
-        }
+    val threads: List<PaletteColor> = loadDmcThreads(context)
 
     var state by mutableStateOf(initialState())
         private set
@@ -77,7 +52,7 @@ class PatternCreationViewModel(
         }
     }
 
-    private fun initialState() = PatternCreationUiState(selectedIds = threads.map { it.id }.toSet())
+    private fun initialState() = PatternCreationUiState()
 
     fun setName(value: String) {
         state = state.copy(name = value, error = null)
@@ -91,12 +66,9 @@ class PatternCreationViewModel(
 
     fun setImage(uri: Uri) = updateSettings { copy(imageUri = uri) }
 
-    fun setMaxColors(value: String) = updateSettings { copy(maxColors = value) }
-
-    fun toggleThread(id: Int) =
-        updateSettings {
-            copy(selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id)
-        }
+    fun setMaxColors(value: String) {
+        state = state.copy(maxColors = value, error = null)
+    }
 
     private fun updateSettings(update: PatternCreationUiState.() -> PatternCreationUiState) {
         cancelPreview()
@@ -117,14 +89,13 @@ class PatternCreationViewModel(
     fun generatePreview() {
         val dimensions = validDimensions()
         val uri = state.imageUri
-        val selected = threads.filter { it.id in state.selectedIds }
-        val count = state.maxColors.toIntOrNull()
+        val count = state.maxColors.takeIf { it.isNotBlank() }?.toIntOrNull()
         when {
             dimensions == null -> return
             uri == null -> state = state.copy(error = R.string.image_required)
-            count == null || count !in 1..selected.size ->
+            state.maxColors.isNotBlank() && (count == null || count !in 1..threads.size) ->
                 state = state.copy(error = R.string.invalid_conversion_colors)
-            else -> startPreview(uri, ImageConversionRequest(dimensions.first, dimensions.second, selected, count))
+            else -> startPreview(uri, ImageConversionRequest(dimensions.first, dimensions.second, threads, count))
         }
     }
 

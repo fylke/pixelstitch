@@ -13,7 +13,9 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
 
-enum class FabricUnit(val inchesPerUnit: Double) {
+enum class FabricUnit(
+    val inchesPerUnit: Double,
+) {
     INCHES(1.0),
     CENTIMETERS(1.0 / 2.54),
 }
@@ -42,14 +44,19 @@ fun calculateFabricSize(
 }
 
 object PatternExporter {
-    fun shareImage(context: Context, projectName: String, pattern: Pattern) {
+    fun shareImage(
+        context: Context,
+        projectName: String,
+        pattern: Pattern,
+    ) {
         val safeName = projectName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "pattern" }
-        val cellSize = 12
-        val bitmap = Bitmap.createBitmap(
-            max(1, pattern.width * cellSize),
-            max(1, pattern.height * cellSize),
-            Bitmap.Config.ARGB_8888,
-        )
+        val cellSize = minOf(12, maxOf(1, 2048 / max(pattern.width, pattern.height)))
+        val bitmap =
+            Bitmap.createBitmap(
+                max(1, pattern.width * cellSize),
+                max(1, pattern.height * cellSize),
+                Bitmap.Config.ARGB_8888,
+            )
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.WHITE)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -57,7 +64,7 @@ object PatternExporter {
         for (y in 0 until pattern.height) {
             for (x in 0 until pattern.width) {
                 val index = y * pattern.width + x
-                val colorId = pattern.stitches[index].toInt() and 0xff
+                val colorId = pattern.stitches[index].toInt() and 0xffff
                 paint.color = colors.getValue(colorId)
                 canvas.drawRect(
                     (x * cellSize).toFloat(),
@@ -66,18 +73,20 @@ object PatternExporter {
                     ((y + 1) * cellSize).toFloat(),
                     paint,
                 )
-                paint.style = Paint.Style.STROKE
-                paint.color = Color.LTGRAY
-                paint.strokeWidth = 1f
-                canvas.drawRect(
-                    (x * cellSize).toFloat(),
-                    (y * cellSize).toFloat(),
-                    ((x + 1) * cellSize).toFloat(),
-                    ((y + 1) * cellSize).toFloat(),
-                    paint,
-                )
-                paint.style = Paint.Style.FILL
-                if (pattern.completed[index] != 0.toByte()) {
+                if (cellSize >= 4) {
+                    paint.style = Paint.Style.STROKE
+                    paint.color = Color.LTGRAY
+                    paint.strokeWidth = 1f
+                    canvas.drawRect(
+                        (x * cellSize).toFloat(),
+                        (y * cellSize).toFloat(),
+                        ((x + 1) * cellSize).toFloat(),
+                        ((y + 1) * cellSize).toFloat(),
+                        paint,
+                    )
+                    paint.style = Paint.Style.FILL
+                }
+                if (cellSize >= 6 && pattern.completed[index] != 0.toByte()) {
                     paint.color = Color.BLACK
                     val left = x * cellSize.toFloat()
                     val top = y * cellSize.toFloat()
@@ -92,7 +101,11 @@ object PatternExporter {
         shareFile(context, file, "image/png", "$safeName.png")
     }
 
-    fun sharePdf(context: Context, projectName: String, pattern: Pattern) {
+    fun sharePdf(
+        context: Context,
+        projectName: String,
+        pattern: Pattern,
+    ) {
         val safeName = projectName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "pattern" }
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
@@ -112,15 +125,17 @@ object PatternExporter {
         for (y in 0 until pattern.height) {
             for (x in 0 until pattern.width) {
                 val index = y * pattern.width + x
-                val colorId = pattern.stitches[index].toInt() and 0xff
+                val colorId = pattern.stitches[index].toInt() and 0xffff
                 paint.style = Paint.Style.FILL
                 paint.color = colors.getValue(colorId)
                 val left = gridLeft + x * cell
                 val top = gridTop + y * cell
                 page.canvas.drawRect(left, top, left + cell, top + cell, paint)
-                paint.style = Paint.Style.STROKE
-                paint.color = Color.LTGRAY
-                page.canvas.drawRect(left, top, left + cell, top + cell, paint)
+                if (cell >= 4f) {
+                    paint.style = Paint.Style.STROKE
+                    paint.color = Color.LTGRAY
+                    page.canvas.drawRect(left, top, left + cell, top + cell, paint)
+                }
             }
         }
         document.finishPage(page)
@@ -130,14 +145,20 @@ object PatternExporter {
         shareFile(context, file, "application/pdf", "$safeName.pdf")
     }
 
-    private fun shareFile(context: Context, file: File, mimeType: String, name: String) {
+    private fun shareFile(
+        context: Context,
+        file: File,
+        mimeType: String,
+        name: String,
+    ) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, name)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        val intent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, name)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         context.startActivity(Intent.createChooser(intent, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

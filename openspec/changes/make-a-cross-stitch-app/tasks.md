@@ -51,3 +51,4 @@
 - [ ] 6.3 Improve performance and behavior for larger patterns.
 - [ ] 6.4 Complete release-readiness and data-safety review.
 - [ ] 6.5 Add or document backup/export behavior without enabling app backups.
+- [ ] 6.6 Add hand-embroidery floss catalogs only: Anchor, Madeira Mouliné, COSMO No.25, Sullivans six-strand floss, and J&P Coats/Coats & Clark cotton floss; verify current catalog availability and usable color data before including each.

@@ -37,8 +37,9 @@ palette entries as allowed by pattern validity.
 
 ### Requirement: Edit pattern symbols
 
-The system SHALL allow symbols to be assigned and changed independently of any
-restriction inherited from the original lite app.
+The system SHALL allow a unique readable stitch symbol or floss code of up to
+six characters to be assigned and changed independently of any restriction
+inherited from the original lite app.
 
 #### Scenario: Change a stitch symbol
 

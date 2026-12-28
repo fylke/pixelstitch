@@ -21,7 +21,7 @@ internal data class ImageConversionRequest(
     val width: Int,
     val height: Int,
     val threads: List<PaletteColor>,
-    val maxColors: Int,
+    val maxColors: Int?,
 )
 
 internal fun createImagePattern(
