@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.20" apply false
     id("io.gitlab.arturbosch.detekt") version "1.23.8" apply false
     id("org.jlleitschuh.gradle.ktlint") version "12.2.0"
-    id("org.jetbrains.kotlinx.kover") version "0.9.8" apply false
+    id("org.jetbrains.kotlinx.kover") version "0.9.11" apply false
 }
 
 ktlint {
