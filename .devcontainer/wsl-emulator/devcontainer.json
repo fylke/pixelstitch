@@ -1,0 +1,30 @@
+{
+  "name": "Pixelstitch Android (WSL emulator)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "INSTALL_ANDROID_EMULATOR": "true"
+    }
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "ANDROID_HOME": "/opt/android-sdk",
+    "ANDROID_SDK_ROOT": "/opt/android-sdk",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-amd64",
+    "DISPLAY": ":0"
+  },
+  "runArgs": [
+    "--device=/dev/kvm",
+    "--group-add=keep-groups",
+    "--volume=/mnt/wslg/.X11-unix:/tmp/.X11-unix"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "fwcd.kotlin",
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  }
+}

@@ -5,11 +5,12 @@ ARG GRADLE_VERSION=8.13
 ARG JADX_VERSION=1.5.2
 ARG ACTIONLINT_VERSION=1.7.12
 ARG ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+ARG INSTALL_ANDROID_EMULATOR=false
 
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
     JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:/opt/gradle/bin:/opt/jadx/bin:${PATH}"
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${ANDROID_HOME}/emulator:/opt/gradle/bin:/opt/jadx/bin:${PATH}"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -29,6 +30,16 @@ RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" /opt/gradle /opt/jadx \
     && yes | sdkmanager --licenses > /dev/null \
     && sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" \
     && chown -R vscode:vscode "${ANDROID_HOME}"
+
+RUN if [ "${INSTALL_ANDROID_EMULATOR}" = "true" ]; then \
+        apt-get update \
+        && apt-get install -y --no-install-recommends \
+            libasound2 libgl1 libice6 libnss3 libpulse0 libsm6 libx11-6 libxcb1 libxcb-cursor0 libxcb-xinerama0 \
+            libxcursor1 libxi6 libxkbcommon-x11-0 libxkbfile1 libxrandr2 libxrender1 libxss1 libxtst6 \
+        && rm -rf /var/lib/apt/lists/* \
+        && sdkmanager "emulator" "system-images;android-26;google_apis;x86_64" \
+        && chown -R vscode:vscode "${ANDROID_HOME}"; \
+    fi
 
 RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip \
     && unzip -q /tmp/gradle.zip -d /opt/gradle \

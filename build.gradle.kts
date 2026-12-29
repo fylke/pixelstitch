@@ -10,3 +10,11 @@ plugins {
 ktlint {
     version.set("1.5.0")
 }
+
+tasks.register<Exec>("loadMetroid") {
+    group = "development"
+    description = "Build the app and select Metroid.bmp on a running emulator."
+    dependsOn(":app:assembleDebug")
+    workingDir(rootDir)
+    commandLine("bash", "scripts/load-metroid.sh")
+}
